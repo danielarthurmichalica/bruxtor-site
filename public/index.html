@@ -851,7 +851,7 @@ const frame=now=>{const dt=Math.min((now-last)/1000,.05);last=now;
     {const dl=((inside?ctgt:-6)-cam)*(1-Math.exp(-dt*(RM?8:(dragging?10:(cam<MINC-2?1.8:3.2)))));const mv=(RM||dragging)?1e9:42*dt;cam+=Math.max(-mv,Math.min(mv,dl))}
     drift+=dt*(RM?0:.35);sim+=dt;
     const k8=1-Math.exp(-dt*8);ms.x+=(mouse.x-ms.x)*k8;ms.y+=(mouse.y-ms.y)*k8;
-    const mx=mouse.y<-2?0:mouse.x,my=mouse.y<-2?0:mouse.y,k2=1-Math.exp(-dt*2);tilt.x+=(mx-tilt.x)*k2;tilt.y+=(my-tilt.y)*k2;
+    const mx=(mouse.y<-2||mob)?0:mouse.x,my=(mouse.y<-2||mob)?0:mouse.y,k2=1-Math.exp(-dt*2);tilt.x+=(mx-tilt.x)*k2;tilt.y+=(my-tilt.y)*k2;
     const flick=RM?1:.95-.04*Math.sin(now*.037)*Math.sin(now*.0113)-.025*Math.random();
     draw(cam*1.4+drift,sim,flick,ms,tilt,worlds(cam));
     for(const o of OBJ){const d=o.z-cam;
