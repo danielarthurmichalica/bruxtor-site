@@ -837,7 +837,7 @@ if(gl){
 
 /* ---------- main loop ---------- */
 const mouse={x:0,y:-3},ms={x:0,y:-3},tilt={x:0,y:0};
-addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=1-e.clientY/innerHeight*2});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mouse.x=e.clientX/innerWidth*2-1;mouse.y=1-e.clientY/innerHeight*2});
 document.addEventListener('pointerleave',()=>{mouse.y=-3});
 let drift=0,sim=0,last=performance.now(),shown=-1,outT=0;
 const chEl=$('chap');
