@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>What would it cost? · BRUXTOR</title>
-<meta name="description" content="Free budget calculator for commercials: a traditional shoot, a hybrid and AI production side by side, by category.">
+<title>BRUXTOR Budget · Free commercial budget calculator: shoot vs. AI production</title>
+<meta name="description" content="Free calculator for producers, agencies and clients: price a commercial as a traditional shoot, a hybrid or AI production, by category, in CZK, EUR or USD. Works offline as an app.">
+<link rel="canonical" href="https://bruxtor.cz/cost">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/app-180.png">
 <link rel="manifest" href="app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bruxtor.cz/cost">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BRUXTOR Budget", "url": "https://bruxtor.cz/cost", "description": "Free calculator for producers, agencies and clients: price a commercial as a traditional shoot, a hybrid or AI production, by category, in CZK, EUR or USD. Works offline as an app.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "inLanguage": ["en", "cs"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "BRUXTOR Production", "url": "https://bruxtor.cz/"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -435,7 +441,7 @@ function calc(){
 
 function segHTML(el,ids,labels,key){$(el).innerHTML=ids.map((v,k)=>{const l=labels[k];return `<button type="button" data-v="${v}" aria-pressed="${String(v==S[key])}">${Array.isArray(l)?l[0]+'<small>'+l[1]+'</small>':l}</button>`}).join('');$(el).dataset.key=key}
 function build(){const L=t();
- document.documentElement.lang=LANG;document.title=LANG==='cs'?'Kolik by to stálo? · BRUXTOR':'What would it cost? · BRUXTOR';
+ document.documentElement.lang=LANG;document.title=LANG==='cs'?'BRUXTOR Budget · Kalkulačka rozpočtu reklamy: natáčení vs. AI':'BRUXTOR Budget · Free commercial budget calculator: shoot vs. AI production';
  document.querySelectorAll('[data-t]').forEach(el=>{const v=L[el.dataset.t];if(typeof v==='string')el.innerHTML=v});
  document.querySelectorAll('#lang span').forEach(s=>s.classList.toggle('cur',s.dataset.l===LANG));
  $('type').innerHTML=TYPES.map((x,k)=>`<button type="button" class="tile" data-v="${x.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x.id]}</svg>${L.types[k]}</button>`).join('');$('type').dataset.key='type';
