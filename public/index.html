@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRUXTOR — Into the Film</title>
+<meta name="description" content="BRUXTOR is an AI film production studio in Prague: commercials, brand films and campaigns.">
+<link rel="artifact-thumbnail" href="og.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BRUXTOR Production">
+<meta property="og:title" content="BRUXTOR Production — AI commercials and brand films">
+<meta property="og:description" content="AI film production studio in Prague: commercials, brand films and campaigns. Written, cast, lit and edited by people. Then generated.">
+<meta property="og:image" content="https://bruxtor.cz/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bruxtor.cz/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BRUXTOR Production — AI commercials and brand films">
+<meta name="twitter:image" content="https://bruxtor.cz/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a production company that lets the films talk; short honest captions.
+IDEA: the opening is the reel (film behind a credit drum); scroll past it and the camera flies into the film world.
+PICTURE: full-screen film and credit drum; then one particle cloud that rebuilds itself into five places: projection booth, darkroom, film tunnel, soundstage, horizon.
+COLOUR and TYPE: black and white with the film's own colour; extra-wide Archivo for the mark, Inter Tight for everything else.
+LAYOUT: four nav words on a five-column grid with the mark in the middle; content hangs in depth; a film strip at the bottom shows where you are.
+*/
+:root{--dim:rgba(255,255,255,.62);--line:rgba(255,255,255,.2);--red:#d8261c;--c1:26%;--c3:67.2%;--pad:1.4vw;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
+body{font:500 16px/1.35 "Inter Tight","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.mark{font-family:Archivo,"Arial Black",sans-serif;font-weight:800;font-stretch:125%;line-height:.8}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+/* nav */
+.top{position:fixed;inset:0 0 auto;z-index:20;height:120px;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;padding:0 var(--pad)}
+.tg{display:flex;align-items:center;padding-top:44px}
+.tg button{flex:1 1 0;text-align:center}
+.tl{padding-right:3vw}.tr{padding-left:3vw}
+.top button{pointer-events:auto;min-height:44px;font-size:15px;letter-spacing:.2em;padding-left:.2em;text-transform:uppercase;transition:opacity .2s}
+.top button:hover{opacity:.6}
+.top button.on{opacity:.45}
+.top .logo{margin-top:20px;padding:9px 12px;color:#f2f2f2}
+.top .logo svg{display:block;height:70px;width:auto}
+.top .lang{display:flex;gap:.5em;align-items:center;justify-content:center}
+.top .lang span{opacity:.45;transition:opacity .2s}.top .lang span.cur{opacity:1}
+.top .lang i{font-style:normal;opacity:.3}
+
+/* opening: film behind a credit drum */
+.land{position:fixed;inset:0;z-index:10;overflow:hidden;background:#000;transform-origin:50% 52%;transition:transform 1.5s cubic-bezier(.6,0,.2,1),opacity 1.2s ease .15s,filter 1.4s ease}
+body.in .land{transform:scale(2.4);opacity:0;filter:blur(14px);pointer-events:none}
+body.in .land .row{pointer-events:none}
+.bg{position:absolute;inset:0;opacity:0}
+.film{position:absolute;inset:0;background:var(--scene);overflow:hidden}
+.film::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12)}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.frame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.lab{position:absolute;left:var(--pad);bottom:20px;font:12px ui-monospace,Menlo,monospace;color:rgba(255,255,255,.55);z-index:2}
+.wheel{position:absolute;inset:0;pointer-events:none}
+.row{position:absolute;left:0;right:0;top:52%;height:54px;display:block;pointer-events:auto;will-change:transform,opacity}
+.row span{position:absolute;top:0;font-size:clamp(24px,2.35vw,38px);font-weight:500;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.row .a{left:var(--c1)}.row .b{left:var(--c3)}
+.row.on span::before{content:"·";position:absolute;left:-.55em}
+.hint{position:absolute;right:var(--pad);bottom:20px;z-index:3;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+
+/* the film world */
+#stage{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease .5s}
+body.in #stage{opacity:1}
+.o3{position:absolute;left:50%;top:50%;will-change:transform,opacity;visibility:hidden;text-shadow:0 2px 24px rgba(0,0,0,.8)}
+.o3.live{pointer-events:auto}
+.frame{position:relative;border:1px solid var(--line);background:var(--scene,linear-gradient(155deg,#1a1714,#070605 70%));overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.r169{aspect-ratio:16/9}.r916{aspect-ratio:9/16}.r11{aspect-ratio:1}.r45{aspect-ratio:4/5}.r34{aspect-ratio:3/4}
+.tag{position:absolute;left:14px;bottom:10px;font:12px ui-monospace,Menlo,monospace;color:var(--dim);text-shadow:none}
+.cap{margin-top:18px;text-align:center;font-size:clamp(24px,2.35vw,38px);letter-spacing:-.01em}
+.small{margin-top:6px;text-align:center;font-size:15px;color:var(--dim)}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(64px,6vw,92px);aspect-ratio:1;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;transition:background .3s,color .3s}
+.play:hover{background:#fff;color:#000}
+.play svg{width:32%;fill:currentColor;margin-left:7%}
+.kick{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.txt h2{margin-top:12px;font-size:clamp(34px,3.6vw,58px);font-weight:500;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+.txt p{margin-top:14px;font-size:16px;line-height:1.45;color:rgba(255,255,255,.78);max-width:56ch}
+.txt.c{text-align:center}.txt.c p{margin-left:auto;margin-right:auto}.txt.c>.frame{width:72%;margin:0 auto}
+.more{display:inline-flex;align-items:center;gap:10px;margin-top:18px;min-height:44px;border-bottom:1px solid var(--line)}
+.more:hover{border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:center}
+.chips span{border:1px solid var(--line);padding:6px 12px;font-size:14px;border-radius:99px;background:rgba(0,0,0,.45)}
+.print{position:relative;padding:12px 12px 40px;background:#efe7d8;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:rotate(-2deg)}
+.print .frame{border:0;box-shadow:none;--scene:linear-gradient(170deg,#3a0d0a,#0b0302)}
+.print::before{content:"";position:absolute;left:50%;top:-14px;width:34px;height:22px;margin-left:-17px;background:#1a1a1a;border-radius:3px}
+.print span{position:absolute;left:14px;bottom:12px;font:12px ui-monospace,Menlo,monospace;color:#3b2f2a;text-shadow:none}
+.wire{position:absolute;left:-60vw;right:-60vw;top:-4px;height:1px;background:rgba(255,255,255,.25)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:30px;text-align:left}
+.step{border-top:1px solid rgba(255,255,255,.5);padding-top:14px}
+.step b{display:block;font-size:22px;font-weight:500;margin-top:6px}
+.step p{margin-top:8px;font-size:15px;color:var(--dim);line-height:1.4}
+.honest{margin-top:28px;font-size:clamp(20px,2vw,28px)}
+.work{display:block}
+.work .frame{transition:border-color .3s}
+.work:hover .frame,.work:focus-visible .frame{border-color:#fff}
+.work .wl{position:absolute;left:18px;bottom:16px;font-size:clamp(22px,2.2vw,34px);line-height:1.1}
+.work .wl small{display:block;font-size:14px;color:var(--dim)}
+.brief{text-align:center;width:min(1000px,92vw)}
+.brief h2{font-size:clamp(56px,9vw,150px);font-weight:500;letter-spacing:-.03em;line-height:.95}
+.brief p{margin:22px auto 0;font-size:18px;color:rgba(255,255,255,.78);max-width:46ch}
+.acts{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:99px;background:#fff;color:#000;font-weight:600;text-shadow:none;cursor:pointer}
+.btn:hover{background:var(--red);color:#fff}
+.mail{font-size:18px;border-bottom:1px solid var(--line)}
+.endmark{width:min(1300px,96vw)}
+.endmark svg{display:block;width:100%;fill:#fff;opacity:.9}
+
+
+/* footer: the mark, big, rising at the last stop */
+.foot{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) 70px;color:#f2f2f2;transform:translateY(100%);transition:transform 1.2s cubic-bezier(.6,0,.2,1);background:linear-gradient(rgba(0,0,0,0) 35%,rgba(0,0,0,.45) 70%,rgba(0,0,0,.7));pointer-events:none}
+body.end .foot{transform:none;pointer-events:auto}
+.bigmark svg{display:block;width:100%;height:auto}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:22px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.7)}
+.cols b{display:block;color:#fff;font-weight:500;font-size:clamp(16px,1.4vw,20px);margin-bottom:4px}
+.cols a:hover{color:#fff}
+.cols a{text-decoration:underline;text-decoration-color:rgba(255,255,255,.25)}
+.brief .where{margin-top:18px;font-size:14px;color:var(--dim)}.brief .where a{color:#fff;border-bottom:1px solid var(--line)}
+@media (max-width:820px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.foot{padding-bottom:40px}}
+
+/* portfolio page */
+.port{position:fixed;inset:0;z-index:18;background:#000;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;opacity:0;visibility:hidden;transform:translateY(30px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1),visibility 0s linear .8s}
+body.portopen .port{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.pin{padding:140px var(--pad) 90px}
+.phead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.phead h2{font-size:clamp(40px,4.6vw,76px);font-weight:500;letter-spacing:-.02em;line-height:1}
+.ptabs{display:flex;gap:28px;font-size:15px;letter-spacing:.2em;text-transform:uppercase}
+.ptabs a{min-height:44px;display:inline-flex;align-items:center;opacity:.6}.ptabs a:hover{opacity:1}
+.pclose{width:44px;height:44px;font-size:30px;line-height:1}
+.psec{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:56px 0 20px;font-size:clamp(24px,2.35vw,38px);font-weight:500;letter-spacing:-.01em;scroll-margin-top:120px}
+.psec span{font-size:15px;color:var(--dim);letter-spacing:0}
+.pgrid{display:flex;flex-wrap:wrap;gap:6px;--rh:250px}
+.pgrid::after{content:"";flex-grow:999}
+.pt{position:relative;display:block;overflow:hidden;background:#000;flex:var(--ar) 1 calc(var(--ar)*var(--rh,340px));aspect-ratio:var(--ar);max-width:100%;cursor:pointer}
+.pt video,.pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.pt:hover video,.pt:hover img{transform:scale(1.03)}
+.pt .pc{position:absolute;left:16px;right:16px;bottom:14px;font-size:clamp(16px,1.4vw,24px);line-height:1.15;text-shadow:0 2px 20px rgba(0,0,0,.7)}
+.pt .pc small{display:block;font-size:12.5px;color:rgba(255,255,255,.75);margin-top:4px}
+.pgrid.img .pt{--ar:.8;border:1px dashed rgba(255,255,255,.18);background:#070707}
+.pgrid.img .pt .pc{color:var(--dim)}
+.pnote{margin-top:22px;font-size:13px;color:var(--dim)}
+@media (max-width:820px){.pin{padding-top:120px}.phead{grid-template-columns:1fr auto}.ptabs{grid-column:1/-1;grid-row:2;gap:18px;font-size:12px}
+  .pgrid{--rh:190px}}
+/* full-screen player */
+.fsb{margin-top:16px}
+.fs{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center}
+.fs.on{display:flex}
+.fs video{width:100%;height:100%;object-fit:contain;background:#000}
+.fsx{position:absolute;top:14px;right:14px;width:48px;height:48px;font-size:32px;line-height:1;color:#fff;background:rgba(0,0,0,.4);border-radius:50%}
+#pvid{cursor:zoom-in}
+
+/* the numbers */
+.nums{width:min(1180px,94vw);text-shadow:none}
+.nums h2{margin-top:10px;font-size:clamp(28px,3vw,46px);font-weight:500;letter-spacing:-.015em;line-height:1.05}
+.tot{display:grid;grid-template-columns:1fr 1fr auto;gap:2px;margin-top:16px;background:rgba(255,255,255,.12)}
+.tot>div{background:rgba(6,6,6,.88);padding:12px 18px}
+.tot span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.tot b{display:block;margin-top:6px;font-size:clamp(30px,3.4vw,54px);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot small{display:block;margin-top:4px;font-size:13px;color:var(--dim)}
+.tot .us b{color:#f94c26}
+.tot .x{display:flex;flex-direction:column;justify-content:center;background:#f94c26;color:#000;min-width:150px}
+.tot .x b{margin:0}.tot .x small{color:rgba(0,0,0,.75)}
+.nh,.nr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.nh{margin-top:12px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.nr{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}
+.nl small{display:block;font-size:11.5px;color:var(--dim)}
+.nb{position:relative;display:flex;align-items:center;gap:8px;height:16px}
+.nb i{display:block;height:8px;background:rgba(255,255,255,.75);flex:none}
+.nb i.b{background:#f94c26}
+.nb em{font-style:normal;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nn{margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.45}
+.more.sm{min-height:32px;margin:0 0 0 6px;font-size:12.5px;color:#fff}
+.nums{background:rgba(0,0,0,.55);padding:22px 26px;border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(2px)}
+@media (max-width:820px){.nums{padding:12px}.nums h2{font-size:22px}.nr{padding:2px 0}.tot{grid-template-columns:1fr 1fr}.tot .x{grid-column:1/-1;flex-direction:row;gap:10px;align-items:baseline}
+ .tot b{font-size:24px}.nh,.nr{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr);gap:8px}.nr{font-size:12px}.nl small{display:none}.nn .more{display:inline}}
+/* film strip HUD */
+.hud{position:fixed;left:var(--pad);right:var(--pad);bottom:16px;z-index:20;display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .8s .8s;pointer-events:none}
+body.in .hud{opacity:1;pointer-events:auto}
+.strip{position:relative;height:40px;cursor:pointer}
+.strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+#prog{position:absolute;left:0;top:50%;height:1px;background:#fff;width:0}
+.tick{position:absolute;top:50%;width:1px;height:10px;margin-top:-5px;background:rgba(255,255,255,.5)}
+#head{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--red)}
+body.portopen .hud{opacity:0;pointer-events:none;transition-delay:0s}
+.next-ind{position:fixed;left:50%;bottom:22px;z-index:25;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .4s;pointer-events:none}
+.next-ind.show{opacity:1}
+.next-ind i{position:relative;width:90px;height:1px;background:rgba(255,255,255,.25);overflow:hidden}
+.next-ind i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(var(--p,0));transform-origin:left}
+
+/* drawer for detail */
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(560px,100vw);background:rgba(8,8,8,.95);backdrop-filter:blur(14px);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .7s cubic-bezier(.7,0,.2,1);overflow-y:auto;touch-action:pan-y;padding:84px clamp(22px,3vw,44px) 60px}
+body.dopen .drawer{transform:none}
+.close{position:fixed;top:18px;right:18px;width:44px;height:44px;display:grid;place-items:center;font-size:26px;line-height:1}
+.view{display:none}.view.on{display:block}
+.drawer h2{font-size:clamp(34px,3.4vw,48px);font-weight:500;line-height:1.02;letter-spacing:-.015em}
+.drawer h3{font-size:20px;font-weight:500;margin:34px 0 8px}
+.drawer p{color:var(--dim);margin-top:12px;line-height:1.5}
+.rows{list-style:none;margin-top:16px;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rows li span:last-child{color:var(--dim);text-align:right}
+.rows.cmp li{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)}
+.rows.src li{grid-template-columns:1fr}.rows.src a{text-decoration:underline;text-decoration-color:var(--line)}.rows.src a:hover{text-decoration-color:#fff}
+.rows.cmp li span:nth-child(2){color:var(--dim);text-align:left}
+.rows.cmp li span:last-child{color:#fff;text-align:left}
+.rows.cmp li.h span{font-size:12.5px;color:var(--dim)!important}
+.note{font-size:13px;color:var(--dim);margin-top:18px}
+.pframe{margin-top:24px}
+form{display:grid;gap:14px;margin-top:26px}
+label{display:grid;gap:6px;font-size:14px;color:var(--dim)}
+input,select,textarea{width:100%;min-height:48px;padding:12px 14px;font-size:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:0}
+select option{background:#111}
+textarea{min-height:130px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#ok{color:var(--dim);font-size:14px}
+.grain{position:fixed;inset:-50%;z-index:30;pointer-events:none;opacity:.08;mix-blend-mode:overlay;animation:gr .5s steps(1) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,6%)}}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+@media (max-width:820px){
+  :root{--c1:var(--pad);--c3:50%;--pad:18px}
+  .top{height:96px;background:linear-gradient(rgba(0,0,0,.55),transparent);grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;padding:0 8px;align-items:center}
+  .tg{display:contents}
+  .top .logo{grid-row:1;grid-column:2/5;justify-self:center;margin-top:8px;padding:5px 7px}.top .logo svg{height:36px}
+  .top button:not(.logo){font-size:10px;letter-spacing:.08em;padding:0;grid-row:2;justify-self:center;min-height:40px}
+  .top [data-go=about]{grid-column:1}.top [data-go=production]{grid-column:2}.top [data-go=numbers]{grid-column:3}.top [data-go=work]{grid-column:4}.top [data-go=contact]{grid-column:5}
+  .top button.lang{grid-row:1;grid-column:5;justify-self:end;align-self:center;margin-top:8px;padding-right:6px}
+  .row span{font-size:20px}
+  .row .a{left:var(--pad);top:-24px;font-size:14px;color:rgba(255,255,255,.7)}
+  .row .b{left:var(--pad)}
+  .row.on span.b::before{left:-.5em}.row.on span.a::before{content:none}
+  .hint{display:none}
+  .hud{grid-template-columns:auto}.strip{display:none}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .rows.cmp li{grid-template-columns:minmax(0,1fr)}
+  .txt,.studio{text-align:center}.txt p{margin-left:auto;margin-right:auto;font-size:15px}
+  .txt h2{font-size:30px}
+  .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .step b{font-size:17px}.step p{font-size:13px}
+  .mh,.chips{display:none}
+}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.land{transition:opacity .4s}body.in .land{transform:none;filter:none}}
+
+/* mobile: work stop and portfolio */
+body.portopen .top{background:linear-gradient(#000 68%,rgba(0,0,0,0))}
+@media (max-width:820px){
+  .work .frame{box-shadow:none}
+  .work .wl{left:14px;bottom:12px;font-size:19px}.work .wl small{font-size:13px;margin-top:2px}
+  .pin{padding-top:128px}
+  .psec{margin:30px 0 16px;gap:6px}.psec span{display:block;width:100%;font-size:14px}
+  .pgrid{display:grid;grid-template-columns:1fr;gap:10px}.pgrid::after{display:none}
+  .pt{flex:none;width:100%;aspect-ratio:16/9}
+  .pt[style*="--ar:0."]{aspect-ratio:4/5}
+  .pt[style*="--ar:0."] video{object-fit:cover;object-position:50% 30%}
+  .pt .pc{left:14px;right:14px;bottom:12px;font-size:20px}.pt .pc small{font-size:13px}
+}
+
+/* arrows next to the timeline */
+.hud{grid-template-columns:auto minmax(0,1fr) auto}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;color:#fff;transition:background .2s,border-color .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+.arrows button:hover,.arrows button:active{background:#fff;border-color:#fff;color:#000}
+.arrows svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arrows button[disabled]{opacity:.25;pointer-events:none}
+@media (max-width:820px){.hud{grid-template-columns:minmax(0,1fr) auto;gap:12px;font-size:11px;letter-spacing:.14em;bottom:14px}.arrows button{width:42px;height:42px}}
+
+/* About on phones: compact photo, text block scrolls inside when it does not fit */
+@media (max-width:820px){.o3.txt.scr{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+.o3.txt.scr.bot{-webkit-mask-image:none;mask-image:none}.o3.txt.scr::-webkit-scrollbar{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+
+<div id="stage">
+  <div class="o3" data-z="24" data-w="900">
+    <div class="frame r169" id="reelf"><video muted loop playsinline preload="none" poster="films/paolo.jpg" src="films/paolo.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><button class="play" id="play" aria-label="Play showreel with sound"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><span class="tag" id="reelt">BRUXTOR · Paolo · 0:30</span></div>
+    <div class="cap">Thirty seconds. No cameras.</div>
+    <p class="small">Written, cast, lit and edited by people. Then generated.</p>
+  </div>
+
+  <div class="o3" data-z="38" data-x="-350" data-y="10" data-w="320" data-mx="0" data-my="185" data-mw=".36">
+    <div class="print"><span class="wire"></span><div class="frame r45"><img src="films/arthur.jpg" alt="Daniel Arthur Michalica" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div><span>D. A. Michalica · founder</span></div>
+  </div>
+  <div class="o3 txt" data-z="38.2" data-x="240" data-w="600" data-mx="0" data-my="-150">
+    <span class="kick">About</span>
+    <h2>Run by a producer. Made by filmmakers.</h2>
+    <p>BRUXTOR is founded by <strong>Daniel Arthur Michalica</strong>, a producer with more than six years in film, commercial and live production. He has worked on productions for Warner Bros., Netflix, Amazon Originals, Sky Studios, Red Bull F1 Racing, Heineken and Jameson, and on the brand side won the 2023 marketing tender for Foodora Slovakia.</p>
+    <p>That is why our films are built like campaigns, not demos: a brief, an idea, a crew, and a plan for where the film will run.</p>
+    <p>Every film is made by experienced filmmakers. On larger campaigns and commercials the crew includes a professional director of photography, editors and sound producers: the same roles as on any serious production, working with new tools.</p>
+  </div>
+
+  <div class="o3" data-z="51.6" data-x="-560" data-y="70" data-w="160" data-sp="52" data-mx="-158" data-my="215" data-mw=".15"><div class="frame r916"><video muted loop playsinline preload="none" poster="films/mercedes-v.jpg" src="films/mercedes-v.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><span class="tag">9:16 · Stories, Reels, TikTok</span></div></div>
+  <div class="o3" data-z="51.4" data-x="560" data-y="130" data-w="230" data-sp="52" data-mx="160" data-my="225" data-mw=".2"><div class="frame r11"><video muted loop playsinline preload="none" poster="films/mercedes-sq.jpg" src="films/mercedes-sq.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><span class="tag">1:1 · feed</span></div></div>
+  <div class="o3 mh" data-z="51.2" data-x="420" data-y="-150" data-w="180" data-sp="52"><div class="frame r45"><video muted loop playsinline preload="none" poster="films/mercedes-45.jpg" src="films/mercedes-45.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><span class="tag">4:5 · feed</span></div></div>
+  <div class="o3 mh" data-z="51.3" data-x="-420" data-y="-170" data-w="120" data-sp="52"><div class="frame r916"><video muted loop playsinline preload="none" poster="films/mercedes-6s.jpg" src="films/mercedes-6s.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><span class="tag">6 s bumper</span></div></div>
+  <div class="o3 txt c" data-z="52" data-y="-10" data-w="640">
+    <div class="frame r169"><video muted loop playsinline preload="none" poster="films/mercedes.jpg" src="films/mercedes.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><span class="tag">16:9 · master film, TV and online</span></div>
+    <span class="kick" style="display:block;margin-top:22px">Production</span>
+    <h2>One film. A whole campaign.</h2>
+    <p>We write and produce AI commercials, brand films and launch campaigns. From one master film we cut everything the campaign needs. Above: one Mercedes-Benz film in five formats.</p>
+    <div class="chips"><span>TV and online spots</span><span>Brand films</span><span>30 / 15 / 6 s</span><span>9:16 · 4:5 · 1:1</span><span>Key visuals</span></div>
+    <button class="more" data-go2="numbers">What it costs compared to a shoot →</button>
+  </div>
+
+  <div class="o3 txt c" data-z="64" data-w="1100">
+    <span class="kick">How it's made</span>
+    <h2>Same craft. Different camera.</h2>
+    <div class="steps">
+      <div class="step"><span class="kick">01</span><b>Brief and script</b><p>We find the one feeling the film has to leave, then write the script, shot list and voice.</p></div>
+      <div class="step"><span class="kick">02</span><b>Look and cast</b><p>Moodboard, light and lenses. An AI cast you approve before a single scene exists.</p></div>
+      <div class="step"><span class="kick">03</span><b>Generate and edit</b><p>Hundreds of takes, cut like rushes. Most of the job is rejecting almost-right frames.</p></div>
+      <div class="step"><span class="kick">04</span><b>Finish</b><p>Grade, sound design, music and voice-over. Then every format the campaign needs.</p></div>
+    </div>
+  </div>
+
+
+  <div class="o3 nums" data-z="76" data-y="-28" data-w="1180" data-mx="0" data-my="-30">
+    <span class="kick">The numbers</span>
+    <h2>Same 30-second spot. A fraction of the budget.</h2>
+    <div class="tot">
+      <div><span>Traditional shoot</span><b>2.05 M CZK</b><small>6 to 8 weeks · 2 shoot days · 25+ people on set</small></div>
+      <div class="us"><span>BRUXTOR</span><b>0.38 M CZK</b><small>2 to 3 weeks · no shoot days · a small senior team</small></div>
+      <div class="x"><b>81%</b><small>cheaper for the same brief</small></div>
+    </div>
+    <div class="nh"><span></span><span>Shoot</span><span>BRUXTOR</span></div>
+    <div class="nr"><span class="nl">Pre-production<small>script, casting, scouting, storyboard</small></span><span class="nb"><i class="t" style="width:19.5%"></i><em>150k</em></span><span class="nb"><i class="b" style="width:7.8%"></i><em>60k</em></span></div><div class="nr"><span class="nl">Crew<small>director, DOP and ~25 people, 2 shoot days</small></span><span class="nb"><i class="t" style="width:78.0%"></i><em>600k</em></span><span class="nb"><i class="b" style="width:15.6%"></i><em>120k</em></span></div><div class="nr"><span class="nl">Camera, light, grip<small>rental for 2 days</small></span><span class="nb"><i class="t" style="width:32.5%"></i><em>250k</em></span><span class="nb"><i class="b" style="width:0.0%"></i><em>—</em></span></div><div class="nr"><span class="nl">Cast<small>2 actors, featured extras, usage buyout</small></span><span class="nb"><i class="t" style="width:23.4%"></i><em>180k</em></span><span class="nb"><i class="b" style="width:0.0%"></i><em>—</em></span></div><div class="nr"><span class="nl">Locations and permits<small>fees, parking, security</small></span><span class="nb"><i class="t" style="width:15.6%"></i><em>120k</em></span><span class="nb"><i class="b" style="width:0.0%"></i><em>—</em></span></div><div class="nr"><span class="nl">Art, wardrobe, catering, transport, insurance</span><span class="nb"><i class="t" style="width:39.0%"></i><em>300k</em></span><span class="nb"><i class="b" style="width:0.0%"></i><em>—</em></span></div><div class="nr"><span class="nl">Generation and look development<small>AI cast, scenes, compute</small></span><span class="nb"><i class="t" style="width:0.0%"></i><em>—</em></span><span class="nb"><i class="b" style="width:11.7%"></i><em>90k</em></span></div><div class="nr"><span class="nl">Post-production<small>edit, grade, VFX, sound, music, voice</small></span><span class="nb"><i class="t" style="width:45.5%"></i><em>350k</em></span><span class="nb"><i class="b" style="width:11.7%"></i><em>90k</em></span></div><div class="nr"><span class="nl">Formats<small>15 s, 6 s, 9:16, 4:5, 1:1</small></span><span class="nb"><i class="t" style="width:13.0%"></i><em>100k</em></span><span class="nb"><i class="b" style="width:2.6%"></i><em>20k</em></span></div>
+    <p class="nn">Indicative example: 30" TV spot with 15" and 6" cutdowns and 9:16, 4:5 and 1:1 versions, Central European rates, thousands of CZK without VAT. Every brief gets its own itemised quote. <button class="more sm" data-open="price">How we got these numbers →</button></p>
+  </div>
+  <div class="o3 txt c" data-z="90" data-y="170" data-w="760" data-mx="0" data-my="150">
+    <span class="kick">Work</span>
+    <h2>On set. Without a set.</h2>
+    <p>Commercials, campaign films and our own concepts. Open any film to watch it with sound.</p>
+    <button class="more" data-port="film">See all work →</button>
+  </div>
+  <div id="works"></div>
+
+  <div class="o3 brief" data-z="132">
+    <span class="kick">Contact</span>
+    <h2>Got a brief?</h2>
+    <p>Tell us what the film has to do. Half a page is enough. You'll get a first idea and an itemised budget.</p>
+    <div class="acts"><button class="btn" data-open="brief">Send a brief</button><span class="mail">hello@bruxtor.cz</span><span class="mail"><a href="tel:+420722415569">+420 722 415 569</a></span></div>
+    <p class="where">Holečkova 50, Prague, Czech Republic · Serving customers worldwide · <a href="https://www.instagram.com/bruxtor/" target="_blank" rel="noopener">Instagram @bruxtor</a></p>
+  </div>
+</div>
+
+<div class="land" id="land">
+  <div id="bgs"></div>
+  <div class="wheel" id="wheel"></div>
+  <span class="hint">Scroll to turn · keep scrolling to enter</span>
+</div>
+
+<section class="port" id="port" aria-label="All work">
+  <div class="pin">
+    <div class="phead"><h2>All work</h2>
+      
+      <button class="pclose" id="pclose" aria-label="Close all work">×</button></div>
+    <h3 class="psec" id="p-film">Film campaigns <span>Commercials, campaign films and brand films</span></h3>
+    <div class="pgrid" id="pfilm"></div>
+  </div>
+</section>
+<header class="top">
+  <div class="tg tl"><button data-go="about">About</button><button data-go="production">Production</button><button data-go="numbers">Numbers</button></div>
+  <button class="logo" data-go="home" aria-label="BRUXTOR Production, back to the films"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1326 485"><path fill="currentColor" fill-rule="evenodd" d="M466.1 392.9C445.0 391.0 427.2 383.9 415.1 372.5C401.1 359.3 393.4 344.1 388.3 319.4L386.7 311.5L386.3 157.8L385.9 4.0L423.4 4.0L461.0 4.0L461.3 153.8L461.6 303.5L463.1 308.6C466.3 318.7 470.4 322.1 479.5 322.1C489.1 322.1 493.7 318.0 496.7 306.9L498.4 300.5L498.7 152.2L499.1 4.0L536.6 4.0L574.1 4.0L573.7 155.8L573.4 307.5L571.2 318.5C562.0 365.9 537.5 388.9 491.9 393.0C479.4 394.1 479.5 394.1 466.1 392.9ZM1018.5 392.9C1004.9 391.5 994.6 388.6 983.0 382.8L972.6 377.6L964.5 369.5C946.5 351.7 938.1 329.4 935.9 293.0C934.7 274.1 935.3 85.3 936.5 80.8L937.2 78.0L914.1 78.0L891.0 78.0L891.0 234.0L891.0 390.0L852.5 390.0L814.0 390.0L814.0 234.0L814.0 78.0L791.0 78.0L768.0 78.0L767.8 46.8L767.5 15.5L752.2 99.0C743.8 144.9 737.0 183.5 737.0 184.8C737.0 186.6 775.3 378.6 777.5 387.8L778.0 390.0L739.1 390.0L700.1 390.0L699.6 388.2C699.4 387.3 693.8 353.6 687.4 313.3C680.9 273.0 675.5 240.2 675.3 240.3C675.0 240.6 651.0 387.3 651.0 388.9C651.0 389.7 640.3 390.0 611.4 390.0L571.8 390.0L572.2 388.2C572.5 387.3 581.8 341.1 593.0 285.7L613.4 184.8L597.2 95.2C588.3 45.8 581.0 4.9 581.0 4.2C581.0 3.3 589.2 3.0 618.4 3.0L655.8 3.0L656.4 5.7C656.7 7.3 661.2 36.8 666.5 71.4C671.8 106.1 676.2 134.5 676.3 134.7C676.5 134.8 680.4 105.5 685.2 69.4C689.9 33.4 693.9 3.7 694.2 3.5C694.4 3.2 749.2 3.3 815.8 3.7L937.0 4.3L937.1 39.4L937.1 74.5L939.6 64.7C946.3 37.5 962.3 17.7 985.4 8.2C1001.7 1.5 1022.6 -1.2 1043.8 0.8C1058.2 2.1 1064.9 3.7 1075.9 8.2C1104.2 20.0 1121.1 45.4 1125.1 82.0C1125.7 88.2 1126.0 129.6 1125.7 200.0L1125.3 308.5L1123.7 316.5C1114.9 359.4 1091.2 384.7 1053.6 391.4C1042.5 393.4 1029.2 394.0 1018.5 392.9ZM1.0 197.0L1.0 4.0L59.3 4.0L117.6 4.0L127.1 5.6C156.1 10.6 171.8 23.3 179.9 48.5C184.5 62.8 185.5 71.7 185.5 100.0L185.4 125.5L183.2 134.4C178.7 152.5 169.9 164.2 156.0 170.8C148.6 174.3 146.3 176.0 149.2 176.0C152.3 176.0 163.0 182.1 168.0 186.7C177.6 195.5 183.9 209.0 187.6 228.6C189.8 240.5 190.6 277.9 189.1 294.8C185.9 328.7 177.2 354.3 163.7 368.6C156.8 376.1 150.5 380.2 140.5 384.1C126.8 389.5 119.3 390.0 57.2 390.0L1.0 390.0L1.0 197.0ZM196.0 197.0L196.0 3.9L264.2 4.2L332.5 4.5L339.5 6.9C372.3 17.7 384.1 44.4 384.3 108.0C384.4 126.3 384.0 133.6 382.6 140.8C378.3 164.2 369.5 177.8 354.0 185.3L347.0 188.7L351.3 190.0C361.2 192.9 369.2 200.0 373.5 209.6C379.8 223.5 380.1 229.3 379.4 315.2L378.7 390.0L340.8 390.0L303.0 390.0L303.0 310.2C303.0 257.3 302.6 229.2 301.9 226.7C300.2 220.6 296.4 217.1 289.5 215.4C286.2 214.7 281.4 214.0 278.8 214.0L274.0 214.0L274.0 302.0L274.0 390.0L235.0 390.0L196.0 390.0L196.0 197.0ZM1137.0 197.0L1137.0 3.9L1205.2 4.2L1273.5 4.5L1281.6 7.2C1306.7 15.8 1318.2 33.2 1323.6 70.8C1326.0 87.5 1326.1 128.0 1323.8 140.5C1319.1 165.2 1310.4 178.3 1293.7 186.0L1287.9 188.6L1292.2 189.9C1305.6 193.8 1313.9 203.4 1318.1 219.8C1321.1 231.5 1321.3 241.3 1320.5 318.2L1319.8 390.0L1282.4 390.0L1245.1 390.0L1244.8 309.8L1244.5 229.5L1242.4 225.0C1241.2 222.5 1239.3 219.7 1238.2 218.6C1235.6 216.4 1226.3 214.0 1219.8 214.0L1215.0 214.0L1215.0 302.0L1215.0 390.0L1176.0 390.0L1137.0 390.0L1137.0 197.0ZM1041.0 318.5C1042.6 316.9 1044.7 313.4 1045.7 310.6L1047.5 305.5L1047.5 195.0L1047.5 84.4L1045.0 79.5C1041.6 72.9 1037.5 70.7 1029.8 71.3C1022.4 71.9 1018.5 74.7 1015.1 81.9L1012.5 87.5L1012.5 195.5L1012.5 303.5L1014.2 309.0C1016.7 316.7 1019.6 319.9 1025.4 321.4C1031.8 323.0 1037.4 322.0 1041.0 318.5ZM100.4 318.6C104.7 316.5 106.9 314.6 109.1 311.2C113.8 303.8 114.2 299.5 113.8 263.5L113.4 230.5L111.7 225.3C107.9 213.8 101.7 210.1 86.2 210.0L76.0 210.0L76.0 265.3C76.0 295.8 76.3 321.0 76.8 321.4C77.2 321.9 81.4 322.0 86.1 321.8C92.9 321.5 95.8 320.8 100.4 318.6ZM99.0 147.2C107.7 142.9 109.3 135.2 108.8 99.5L108.5 73.5L106.8 70.4C105.8 68.5 103.2 66.3 100.7 65.1L96.4 63.0L86.2 63.0L76.0 63.0L76.0 106.0L76.0 149.0L85.8 149.0C93.0 149.0 96.4 148.6 99.0 147.2ZM299.4 144.7C306.0 140.3 309.0 129.6 309.0 109.8C309.0 89.2 307.3 81.7 301.7 77.6L298.9 75.5L286.9 75.1L275.0 74.8L275.0 111.0L275.0 147.2L285.8 146.9C294.1 146.6 297.3 146.1 299.4 144.7ZM1240.7 144.4C1247.6 139.2 1250.0 130.3 1250.0 109.3C1250.0 88.1 1248.0 79.8 1242.1 76.9C1240.6 76.2 1234.3 75.4 1227.8 75.2L1216.0 74.8L1216.0 111.0L1216.0 147.2L1226.9 146.8L1237.9 146.5L1240.7 144.4Z"/><path fill="#f94c26" fill-rule="evenodd" d="M535.1 483.9C518.5 478.8 511.0 457.6 519.5 439.6C524.1 430.0 531.7 425.6 544.0 425.5L552.5 425.5L557.5 428.1C576.8 438.2 576.9 471.8 557.7 481.8C552.2 484.6 541.0 485.7 535.1 483.9ZM638.6 483.6C633.0 481.5 629.9 479.0 627.6 474.4L625.5 470.5L625.2 448.2L624.9 426.0L630.4 426.0L635.9 426.0L636.2 447.6L636.5 469.2L639.8 472.1L643.0 475.0L648.5 475.0L654.0 475.0L657.2 472.1L660.5 469.2L660.8 447.6L661.1 426.0L666.7 426.0L672.2 426.0L671.8 448.2L671.5 470.5L668.8 475.0C665.1 481.5 659.6 484.3 650.0 484.7C645.1 484.9 641.1 484.5 638.6 483.6ZM694.0 484.1C686.2 481.7 680.7 476.8 677.2 469.1L674.6 463.5L674.6 455.0C674.6 442.0 679.6 433.0 689.5 427.7C695.0 424.8 708.8 424.6 714.0 427.4C720.5 430.8 724.3 435.2 726.0 441.1L726.9 444.0L720.9 444.0L715.0 444.0L714.0 441.5C711.6 435.3 700.4 432.9 693.9 437.3C684.3 443.6 683.0 462.8 691.6 471.1L694.9 474.3L700.3 474.8C707.0 475.3 711.4 473.2 713.7 468.5L715.4 465.0L721.2 465.0L727.0 465.0L726.4 467.8C724.7 475.0 718.6 481.5 711.6 483.5C706.3 485.1 698.2 485.3 694.0 484.1ZM806.0 484.1C798.4 481.7 792.3 476.3 788.9 468.5C787.1 464.6 786.6 461.6 786.6 455.0C786.6 448.4 787.1 445.4 788.9 441.5C793.2 431.7 800.7 426.3 811.3 425.3C829.6 423.6 842.0 435.6 842.0 455.0C842.0 473.2 830.9 485.2 814.1 484.9C811.0 484.9 807.4 484.5 806.0 484.1ZM425.0 455.0L425.0 426.0L439.2 426.0C447.1 426.0 455.3 426.5 457.4 427.1C467.8 430.0 472.1 443.5 465.7 453.2C464.5 455.0 461.5 457.5 459.0 458.8L454.6 461.0L445.3 461.0L436.0 461.0L436.0 472.5L436.0 484.0L430.5 484.0L425.0 484.0L425.0 455.0ZM471.0 455.0L471.0 426.0L484.8 426.0C499.7 426.0 505.2 427.0 508.9 430.3C516.1 436.9 515.4 452.2 507.6 457.3L505.1 459.0L509.4 469.2C511.8 474.9 514.0 480.5 514.4 481.8L515.2 484.1L509.5 483.8L503.8 483.5L499.3 472.2L494.8 461.0L488.4 461.0L482.0 461.0L482.0 472.5L482.0 484.0L476.5 484.0L471.0 484.0L471.0 455.0ZM575.0 455.0L575.0 425.8L588.2 426.2C598.3 426.6 602.6 427.1 606.3 428.6C616.6 432.9 622.0 441.7 622.1 454.4C622.2 468.0 617.3 476.7 607.1 481.3L602.5 483.4L588.8 483.8L575.0 484.2L575.0 455.0ZM743.0 460.0L743.0 436.0L734.0 436.0L725.0 436.0L725.0 431.0L725.0 426.0L748.0 426.0L771.0 426.0L771.0 431.0L771.0 436.0L762.5 436.0L754.0 436.0L754.0 460.0L754.0 484.0L748.5 484.0L743.0 484.0L743.0 460.0ZM772.0 455.0L772.0 426.0L777.5 426.0L783.0 426.0L783.0 455.0L783.0 484.0L777.5 484.0L772.0 484.0L772.0 455.0ZM846.0 455.0L846.0 426.0L851.9 426.0L857.8 426.0L869.7 446.5L881.5 467.1L881.8 446.5L882.0 426.0L887.5 426.0L893.0 426.0L893.0 455.0L893.0 484.0L886.6 484.0L880.2 484.0L868.9 464.0L857.5 444.1L857.2 464.0L857.0 484.0L851.5 484.0L846.0 484.0L846.0 455.0ZM551.6 473.4C553.7 472.4 556.1 469.9 557.8 467.1L560.5 462.5L560.4 455.0C560.4 446.6 558.9 442.8 554.0 438.7C545.8 431.8 532.3 435.6 528.9 445.8C527.3 450.5 527.3 459.4 528.9 464.1C530.0 467.6 535.1 473.2 538.0 474.3C541.1 475.4 548.3 474.9 551.6 473.4ZM823.7 472.4C828.4 468.9 830.5 463.4 830.5 455.0C830.4 446.3 828.4 441.1 823.6 437.7C819.3 434.7 809.4 434.6 805.3 437.6C795.2 445.0 795.6 465.8 806.0 472.8L809.5 475.2L815.3 474.8C818.9 474.5 822.0 473.7 823.7 472.4ZM602.7 471.9C608.3 469.2 611.1 464.0 611.2 456.1C611.4 442.7 604.8 436.0 591.5 436.0L586.0 436.0L586.0 455.0L586.0 474.0L592.2 474.0C596.4 474.0 599.7 473.3 602.7 471.9ZM455.5 448.5C456.9 447.2 458.0 444.9 458.0 443.5C458.0 442.1 456.9 439.8 455.5 438.5L453.1 436.0L444.5 436.0L436.0 436.0L436.0 443.5L436.0 451.0L444.5 451.0L453.1 451.0L455.5 448.5ZM501.0 449.0C503.0 447.0 503.7 441.6 502.2 439.4C500.7 437.0 496.8 436.0 489.6 436.0L482.0 436.0L482.0 443.5L482.0 451.0L490.5 451.0L499.0 451.0L501.0 449.0Z"/></svg></button>
+  <div class="tg tr"><button data-go="work">Work</button><button data-go="contact">Contact</button><button class="lang" id="lang" aria-label="Language"><span data-l="en" class="cur">EN</span><i>/</i><span data-l="cs">CZ</span></button></div>
+</header>
+
+<footer class="foot" id="foot" aria-label="Footer">
+  <div class="bigmark"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1326 485"><path fill="currentColor" fill-rule="evenodd" d="M466.1 392.9C445.0 391.0 427.2 383.9 415.1 372.5C401.1 359.3 393.4 344.1 388.3 319.4L386.7 311.5L386.3 157.8L385.9 4.0L423.4 4.0L461.0 4.0L461.3 153.8L461.6 303.5L463.1 308.6C466.3 318.7 470.4 322.1 479.5 322.1C489.1 322.1 493.7 318.0 496.7 306.9L498.4 300.5L498.7 152.2L499.1 4.0L536.6 4.0L574.1 4.0L573.7 155.8L573.4 307.5L571.2 318.5C562.0 365.9 537.5 388.9 491.9 393.0C479.4 394.1 479.5 394.1 466.1 392.9ZM1018.5 392.9C1004.9 391.5 994.6 388.6 983.0 382.8L972.6 377.6L964.5 369.5C946.5 351.7 938.1 329.4 935.9 293.0C934.7 274.1 935.3 85.3 936.5 80.8L937.2 78.0L914.1 78.0L891.0 78.0L891.0 234.0L891.0 390.0L852.5 390.0L814.0 390.0L814.0 234.0L814.0 78.0L791.0 78.0L768.0 78.0L767.8 46.8L767.5 15.5L752.2 99.0C743.8 144.9 737.0 183.5 737.0 184.8C737.0 186.6 775.3 378.6 777.5 387.8L778.0 390.0L739.1 390.0L700.1 390.0L699.6 388.2C699.4 387.3 693.8 353.6 687.4 313.3C680.9 273.0 675.5 240.2 675.3 240.3C675.0 240.6 651.0 387.3 651.0 388.9C651.0 389.7 640.3 390.0 611.4 390.0L571.8 390.0L572.2 388.2C572.5 387.3 581.8 341.1 593.0 285.7L613.4 184.8L597.2 95.2C588.3 45.8 581.0 4.9 581.0 4.2C581.0 3.3 589.2 3.0 618.4 3.0L655.8 3.0L656.4 5.7C656.7 7.3 661.2 36.8 666.5 71.4C671.8 106.1 676.2 134.5 676.3 134.7C676.5 134.8 680.4 105.5 685.2 69.4C689.9 33.4 693.9 3.7 694.2 3.5C694.4 3.2 749.2 3.3 815.8 3.7L937.0 4.3L937.1 39.4L937.1 74.5L939.6 64.7C946.3 37.5 962.3 17.7 985.4 8.2C1001.7 1.5 1022.6 -1.2 1043.8 0.8C1058.2 2.1 1064.9 3.7 1075.9 8.2C1104.2 20.0 1121.1 45.4 1125.1 82.0C1125.7 88.2 1126.0 129.6 1125.7 200.0L1125.3 308.5L1123.7 316.5C1114.9 359.4 1091.2 384.7 1053.6 391.4C1042.5 393.4 1029.2 394.0 1018.5 392.9ZM1.0 197.0L1.0 4.0L59.3 4.0L117.6 4.0L127.1 5.6C156.1 10.6 171.8 23.3 179.9 48.5C184.5 62.8 185.5 71.7 185.5 100.0L185.4 125.5L183.2 134.4C178.7 152.5 169.9 164.2 156.0 170.8C148.6 174.3 146.3 176.0 149.2 176.0C152.3 176.0 163.0 182.1 168.0 186.7C177.6 195.5 183.9 209.0 187.6 228.6C189.8 240.5 190.6 277.9 189.1 294.8C185.9 328.7 177.2 354.3 163.7 368.6C156.8 376.1 150.5 380.2 140.5 384.1C126.8 389.5 119.3 390.0 57.2 390.0L1.0 390.0L1.0 197.0ZM196.0 197.0L196.0 3.9L264.2 4.2L332.5 4.5L339.5 6.9C372.3 17.7 384.1 44.4 384.3 108.0C384.4 126.3 384.0 133.6 382.6 140.8C378.3 164.2 369.5 177.8 354.0 185.3L347.0 188.7L351.3 190.0C361.2 192.9 369.2 200.0 373.5 209.6C379.8 223.5 380.1 229.3 379.4 315.2L378.7 390.0L340.8 390.0L303.0 390.0L303.0 310.2C303.0 257.3 302.6 229.2 301.9 226.7C300.2 220.6 296.4 217.1 289.5 215.4C286.2 214.7 281.4 214.0 278.8 214.0L274.0 214.0L274.0 302.0L274.0 390.0L235.0 390.0L196.0 390.0L196.0 197.0ZM1137.0 197.0L1137.0 3.9L1205.2 4.2L1273.5 4.5L1281.6 7.2C1306.7 15.8 1318.2 33.2 1323.6 70.8C1326.0 87.5 1326.1 128.0 1323.8 140.5C1319.1 165.2 1310.4 178.3 1293.7 186.0L1287.9 188.6L1292.2 189.9C1305.6 193.8 1313.9 203.4 1318.1 219.8C1321.1 231.5 1321.3 241.3 1320.5 318.2L1319.8 390.0L1282.4 390.0L1245.1 390.0L1244.8 309.8L1244.5 229.5L1242.4 225.0C1241.2 222.5 1239.3 219.7 1238.2 218.6C1235.6 216.4 1226.3 214.0 1219.8 214.0L1215.0 214.0L1215.0 302.0L1215.0 390.0L1176.0 390.0L1137.0 390.0L1137.0 197.0ZM1041.0 318.5C1042.6 316.9 1044.7 313.4 1045.7 310.6L1047.5 305.5L1047.5 195.0L1047.5 84.4L1045.0 79.5C1041.6 72.9 1037.5 70.7 1029.8 71.3C1022.4 71.9 1018.5 74.7 1015.1 81.9L1012.5 87.5L1012.5 195.5L1012.5 303.5L1014.2 309.0C1016.7 316.7 1019.6 319.9 1025.4 321.4C1031.8 323.0 1037.4 322.0 1041.0 318.5ZM100.4 318.6C104.7 316.5 106.9 314.6 109.1 311.2C113.8 303.8 114.2 299.5 113.8 263.5L113.4 230.5L111.7 225.3C107.9 213.8 101.7 210.1 86.2 210.0L76.0 210.0L76.0 265.3C76.0 295.8 76.3 321.0 76.8 321.4C77.2 321.9 81.4 322.0 86.1 321.8C92.9 321.5 95.8 320.8 100.4 318.6ZM99.0 147.2C107.7 142.9 109.3 135.2 108.8 99.5L108.5 73.5L106.8 70.4C105.8 68.5 103.2 66.3 100.7 65.1L96.4 63.0L86.2 63.0L76.0 63.0L76.0 106.0L76.0 149.0L85.8 149.0C93.0 149.0 96.4 148.6 99.0 147.2ZM299.4 144.7C306.0 140.3 309.0 129.6 309.0 109.8C309.0 89.2 307.3 81.7 301.7 77.6L298.9 75.5L286.9 75.1L275.0 74.8L275.0 111.0L275.0 147.2L285.8 146.9C294.1 146.6 297.3 146.1 299.4 144.7ZM1240.7 144.4C1247.6 139.2 1250.0 130.3 1250.0 109.3C1250.0 88.1 1248.0 79.8 1242.1 76.9C1240.6 76.2 1234.3 75.4 1227.8 75.2L1216.0 74.8L1216.0 111.0L1216.0 147.2L1226.9 146.8L1237.9 146.5L1240.7 144.4Z"/><path fill="#f94c26" fill-rule="evenodd" d="M535.1 483.9C518.5 478.8 511.0 457.6 519.5 439.6C524.1 430.0 531.7 425.6 544.0 425.5L552.5 425.5L557.5 428.1C576.8 438.2 576.9 471.8 557.7 481.8C552.2 484.6 541.0 485.7 535.1 483.9ZM638.6 483.6C633.0 481.5 629.9 479.0 627.6 474.4L625.5 470.5L625.2 448.2L624.9 426.0L630.4 426.0L635.9 426.0L636.2 447.6L636.5 469.2L639.8 472.1L643.0 475.0L648.5 475.0L654.0 475.0L657.2 472.1L660.5 469.2L660.8 447.6L661.1 426.0L666.7 426.0L672.2 426.0L671.8 448.2L671.5 470.5L668.8 475.0C665.1 481.5 659.6 484.3 650.0 484.7C645.1 484.9 641.1 484.5 638.6 483.6ZM694.0 484.1C686.2 481.7 680.7 476.8 677.2 469.1L674.6 463.5L674.6 455.0C674.6 442.0 679.6 433.0 689.5 427.7C695.0 424.8 708.8 424.6 714.0 427.4C720.5 430.8 724.3 435.2 726.0 441.1L726.9 444.0L720.9 444.0L715.0 444.0L714.0 441.5C711.6 435.3 700.4 432.9 693.9 437.3C684.3 443.6 683.0 462.8 691.6 471.1L694.9 474.3L700.3 474.8C707.0 475.3 711.4 473.2 713.7 468.5L715.4 465.0L721.2 465.0L727.0 465.0L726.4 467.8C724.7 475.0 718.6 481.5 711.6 483.5C706.3 485.1 698.2 485.3 694.0 484.1ZM806.0 484.1C798.4 481.7 792.3 476.3 788.9 468.5C787.1 464.6 786.6 461.6 786.6 455.0C786.6 448.4 787.1 445.4 788.9 441.5C793.2 431.7 800.7 426.3 811.3 425.3C829.6 423.6 842.0 435.6 842.0 455.0C842.0 473.2 830.9 485.2 814.1 484.9C811.0 484.9 807.4 484.5 806.0 484.1ZM425.0 455.0L425.0 426.0L439.2 426.0C447.1 426.0 455.3 426.5 457.4 427.1C467.8 430.0 472.1 443.5 465.7 453.2C464.5 455.0 461.5 457.5 459.0 458.8L454.6 461.0L445.3 461.0L436.0 461.0L436.0 472.5L436.0 484.0L430.5 484.0L425.0 484.0L425.0 455.0ZM471.0 455.0L471.0 426.0L484.8 426.0C499.7 426.0 505.2 427.0 508.9 430.3C516.1 436.9 515.4 452.2 507.6 457.3L505.1 459.0L509.4 469.2C511.8 474.9 514.0 480.5 514.4 481.8L515.2 484.1L509.5 483.8L503.8 483.5L499.3 472.2L494.8 461.0L488.4 461.0L482.0 461.0L482.0 472.5L482.0 484.0L476.5 484.0L471.0 484.0L471.0 455.0ZM575.0 455.0L575.0 425.8L588.2 426.2C598.3 426.6 602.6 427.1 606.3 428.6C616.6 432.9 622.0 441.7 622.1 454.4C622.2 468.0 617.3 476.7 607.1 481.3L602.5 483.4L588.8 483.8L575.0 484.2L575.0 455.0ZM743.0 460.0L743.0 436.0L734.0 436.0L725.0 436.0L725.0 431.0L725.0 426.0L748.0 426.0L771.0 426.0L771.0 431.0L771.0 436.0L762.5 436.0L754.0 436.0L754.0 460.0L754.0 484.0L748.5 484.0L743.0 484.0L743.0 460.0ZM772.0 455.0L772.0 426.0L777.5 426.0L783.0 426.0L783.0 455.0L783.0 484.0L777.5 484.0L772.0 484.0L772.0 455.0ZM846.0 455.0L846.0 426.0L851.9 426.0L857.8 426.0L869.7 446.5L881.5 467.1L881.8 446.5L882.0 426.0L887.5 426.0L893.0 426.0L893.0 455.0L893.0 484.0L886.6 484.0L880.2 484.0L868.9 464.0L857.5 444.1L857.2 464.0L857.0 484.0L851.5 484.0L846.0 484.0L846.0 455.0ZM551.6 473.4C553.7 472.4 556.1 469.9 557.8 467.1L560.5 462.5L560.4 455.0C560.4 446.6 558.9 442.8 554.0 438.7C545.8 431.8 532.3 435.6 528.9 445.8C527.3 450.5 527.3 459.4 528.9 464.1C530.0 467.6 535.1 473.2 538.0 474.3C541.1 475.4 548.3 474.9 551.6 473.4ZM823.7 472.4C828.4 468.9 830.5 463.4 830.5 455.0C830.4 446.3 828.4 441.1 823.6 437.7C819.3 434.7 809.4 434.6 805.3 437.6C795.2 445.0 795.6 465.8 806.0 472.8L809.5 475.2L815.3 474.8C818.9 474.5 822.0 473.7 823.7 472.4ZM602.7 471.9C608.3 469.2 611.1 464.0 611.2 456.1C611.4 442.7 604.8 436.0 591.5 436.0L586.0 436.0L586.0 455.0L586.0 474.0L592.2 474.0C596.4 474.0 599.7 473.3 602.7 471.9ZM455.5 448.5C456.9 447.2 458.0 444.9 458.0 443.5C458.0 442.1 456.9 439.8 455.5 438.5L453.1 436.0L444.5 436.0L436.0 436.0L436.0 443.5L436.0 451.0L444.5 451.0L453.1 451.0L455.5 448.5ZM501.0 449.0C503.0 447.0 503.7 441.6 502.2 439.4C500.7 437.0 496.8 436.0 489.6 436.0L482.0 436.0L482.0 443.5L482.0 451.0L490.5 451.0L499.0 451.0L501.0 449.0Z"/></svg></div>
+  <div class="cols">
+    <div><b>Prague</b>Holečkova 50<br>Czech Republic<br>Serving customers worldwide</div>
+    <div><b>New business</b><a href="mailto:hello@bruxtor.cz">hello@bruxtor.cz</a><br><a href="tel:+420722415569">+420 722 415 569</a></div>
+    <div><b>Follow</b><a href="https://www.instagram.com/bruxtor/" target="_blank" rel="noopener">Instagram @bruxtor</a></div>
+    <div><b>All work</b><a href="#" data-port="film">Films</a></div>
+    <div><b>© 2026</b>BRUXTOR Production<br>Daniel Arthur Michalica</div>
+  </div>
+</footer>
+<div class="hud"><span id="chap">Showreel</span><div class="strip" id="strip" aria-hidden="true"><span id="prog"></span><span id="head"></span></div><div class="arrows"><button id="aup" aria-label="Previous section" title="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button id="adn" aria-label="Next section" title="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div></div>
+<div class="next-ind" id="ind"><span id="indt">Enter</span><i></i></div>
+
+<aside class="drawer" id="drawer" aria-label="Details">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <section class="view" data-view="project">
+    <span class="kick" id="ptype">Commercial</span>
+    <h2 id="pname">Project</h2>
+    <div class="frame r169 pframe" id="pframe"><video id="pvid" controls playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video></div>
+    <button class="btn fsb" id="fsb">Watch full screen</button>
+    <p id="pline"></p>
+    <ul class="rows"><li><span>Brand</span><span id="pclient">—</span></li><li><span>Type</span><span id="pkind">—</span></li><li><span>Length</span><span id="pdur">—</span></li><li><span>Formats</span><span id="pfmts">—</span></li><li><span>Direction</span><span>Daniel Arthur Michalica</span></li><li><span>Production</span><span>BRUXTOR</span></li></ul>
+  </section>
+  <section class="view" data-view="price">
+    <h2>How we got these numbers</h2>
+    <p>The example is a typical brief: a 30-second TV spot with 15 and 6-second cutdowns and vertical, 4:5 and square versions. The shoot column uses Central European market rates for a two-day commercial shoot with a crew of about 25. The BRUXTOR column is what the same brief costs with us.</p>
+    <h3>What the shoot column is built from</h3>
+    <ul class="rows">
+      <li><span>Prague crews for commercials</span><span>roughly €1,000–10,000 per shoot day</span></li>
+      <li><span>Director or DOP, Western Europe</span><span>€700–1,800 per day, ±40% by country</span></li>
+      <li><span>Actors, featured extras</span><span>CZK 8,000–80,000 · 2,500–8,000 + agency fee</span></li>
+      <li><span>Private location in Czechia</span><span>CZK 3,000–30,000 per day</span></li>
+      <li><span>Old Town Square, Prague</span><span>CZK 180,000 per shoot day, doubled from 90,000</span></li>
+    </ul>
+    <h3>What doesn't change</h3>
+    <p>Script, direction, edit, grade and sound are paid for in both columns. That's the part we never cut. What disappears is the shoot itself: shoot days, crew on set, kit rental, locations, cast buyouts, and the reshoot when something goes wrong.</p>
+    <h3>Sources</h3>
+    <ul class="rows src">
+      <li><a href="https://hayotfilms.com/blog/how-to-choose-right-video-production-or-cameraman-in-prague/" target="_blank" rel="noopener">HayotFilms: video production crew rates in Prague</a></li>
+      <li><a href="https://costguide-44q.pages.dev/" target="_blank" rel="noopener">Camera crew cost guide, European day rates</a></li>
+      <li><a href="https://focal.ch/prodvalue/working_conditions/czechrepublic.html" target="_blank" rel="noopener">FOCAL: working conditions in the Czech Republic</a></li>
+      <li><a href="https://energozrouti.cz/clanek/filmari-hledaji-byty-pro-nataceni-plati-vysoke-castky" target="_blank" rel="noopener">Location fees for filming in Czech homes</a></li>
+      <li><a href="https://www.ceskenoviny.cz/zpravy/2150150" target="_blank" rel="noopener">ČTK: Prague raises filming fees in public spaces</a></li>
+      <li><a href="https://cc.cz/diky-umele-inteligenci-usetrili-miliony-cesi-prozradili-jak-udelali-spickovou-reklamu-za-par-stovek/" target="_blank" rel="noopener">CzechCrunch: an AI car ad vs. a 4–7 million CZK shoot</a></li>
+    </ul>
+    <p class="note">Indicative figures, without VAT. Every brief gets its own itemised quote.</p>
+  </section>
+  <section class="view" data-view="brief">
+    <h2>Got a brief?</h2>
+    <p>Send it as it is. Half a page is enough.</p>
+    <form id="form" novalidate>
+      <div class="two"><label>Name<input name="name" autocomplete="name"></label><label>E-mail<input name="email" type="email" autocomplete="email"></label></div>
+      <div class="two"><label>What do you need<select name="type"><option>Commercial spot</option><option>Full campaign</option><option>Something else</option></select></label>
+      <label>Budget<select name="budget"><option>Not sure yet</option><option>Under €5k</option><option>€5–15k</option><option>€15–40k</option><option>€40k+</option></select></label></div>
+      <label>The brief<textarea name="msg" placeholder="Brand, what the film should do, deadline."></textarea></label>
+      <div><button class="btn" type="submit">Send brief</button></div>
+      <span id="ok" role="status"></span>
+    </form>
+    <p class="note">A rough idea is enough to start. Every brief gets a personal reply.</p>
+  </section>
+</aside>
+<div class="fs" id="fs" role="dialog" aria-label="Film player"><video id="fsv" controls playsinline></video><button class="fsx" id="fsx" aria-label="Close player">×</button></div>
+<div class="grain" id="grain" aria-hidden="true"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+
+/* i18n: English is the default; Czech is optional. Text nodes are matched by their English text. */
+const CS={"Music film": "Hudební film", "Short music film": "Krátký hudební film", "Slovak Folklore": "Slovenský folklór", "A rough idea is enough to start. Every brief gets a personal reply.": "Pro začátek stačí hrubý nápad. Každé zadání dostane osobní odpověď.", "Opening your e-mail app with the brief. If nothing opens, write to ": "Otevírám e-mailovou aplikaci se zadáním. Pokud se nic neotevře, napište na ", "Thirty seconds. No cameras.": "Třicet sekund. Žádné kamery.", "Written, cast, lit and edited by people. Then generated.": "Napsáno, obsazeno, nasvíceno a sestříháno lidmi. Pak vygenerováno.", "D. A. Michalica · founder": "D. A. Michalica · zakladatel", "About": "O nás", "Run by a producer. Made by filmmakers.": "Vede ho producent. Dělají ho filmaři.", "BRUXTOR is founded by": "Studio BRUXTOR založil", ", a producer with more than six years in film, commercial and live production. He has worked on productions for Warner Bros., Netflix, Amazon Originals, Sky Studios, Red Bull F1 Racing, Heineken and Jameson, and on the brand side won the 2023 marketing tender for Foodora Slovakia.": ", producent s více než šestiletou praxí ve filmové, reklamní a živé produkci. Podílel se na produkcích pro Warner Bros., Netflix, Amazon Originals, Sky Studios, Red Bull F1 Racing, Heineken a Jameson a na straně značek vyhrál v roce 2023 marketingový tendr pro Foodora Slovensko.", "That is why our films are built like campaigns, not demos: a brief, an idea, a crew, and a plan for where the film will run.": "Proto naše filmy stavíme jako kampaně, ne jako ukázky: zadání, nápad, štáb a plán, kde se film bude vysílat.", "Every film is made by experienced filmmakers. On larger campaigns and commercials the crew includes a professional director of photography, editors and sound producers: the same roles as on any serious production, working with new tools.": "Každý film dělají zkušení filmaři. U větších kampaní a spotů je ve štábu profesionální kameraman, střihači a zvukoví producenti: stejné role jako u každé seriózní produkce, jen s novými nástroji.", "16:9 · master film, TV and online": "16:9 · hlavní film, TV a online", "Production": "Produkce", "One film. A whole campaign.": "Jeden film. Celá kampaň.", "We write and produce AI commercials, brand films and launch campaigns. From one master film we cut everything the campaign needs. Above: one Mercedes-Benz film in five formats.": "Píšeme a produkujeme AI reklamy, značkové filmy a launch kampaně. Z jednoho hlavního filmu nastříháme vše, co kampaň potřebuje. Nahoře: jeden film pro Mercedes-Benz v pěti formátech.", "TV and online spots": "TV a online spoty", "Brand films": "Značkové filmy", "Key visuals": "Key visuály", "What it costs compared to a shoot →": "Kolik to stojí oproti klasickému natáčení →", "How it's made": "Jak vzniká", "How it’s made": "Jak vzniká", "Same craft. Different camera.": "Stejné řemeslo. Jiná kamera.", "Brief and script": "Zadání a scénář", "We find the one feeling the film has to leave, then write the script, shot list and voice.": "Najdeme jeden pocit, který má film zanechat, a pak napíšeme scénář, shot list a hlas.", "Look and cast": "Vzhled a obsazení", "Moodboard, light and lenses. An AI cast you approve before a single scene exists.": "Moodboard, světlo a objektivy. AI herci, které schválíte dřív, než vznikne jediná scéna.", "Generate and edit": "Generování a střih", "Hundreds of takes, cut like rushes. Most of the job is rejecting almost-right frames.": "Stovky záběrů, stříhaných jako rushe. Většina práce je zahazování záběrů, které jsou skoro dobré.", "Finish": "Dokončení", "Grade, sound design, music and voice-over. Then every format the campaign needs.": "Grading, zvukový design, hudba a voice-over. Potom všechny formáty, které kampaň potřebuje.", "The numbers": "Čísla", "Numbers": "Čísla", "Same 30-second spot. A fraction of the budget.": "Stejný třicetisekundový spot. Zlomek rozpočtu.", "Traditional shoot": "Klasické natáčení", "2.05 M CZK": "2,05 mil. Kč", "6 to 8 weeks · 2 shoot days · 25+ people on set": "6 až 8 týdnů · 2 natáčecí dny · 25+ lidí na place", "0.38 M CZK": "0,38 mil. Kč", "2 to 3 weeks · no shoot days · a small senior team": "2 až 3 týdny · žádné natáčecí dny · malý zkušený tým", "cheaper for the same brief": "levnější za totéž zadání", "Shoot": "Natáčení", "Pre-production": "Příprava", "script, casting, scouting, storyboard": "scénář, casting, scouting, storyboard", "Crew": "Štáb", "director, DOP and ~25 people, 2 shoot days": "režisér, kameraman a ~25 lidí, 2 natáčecí dny", "Camera, light, grip": "Kamera, světla, grip", "rental for 2 days": "pronájem na 2 dny", "Cast": "Herci", "2 actors, featured extras, usage buyout": "2 herci, vybraná komparsa, odkup práv", "Locations and permits": "Lokace a povolení", "fees, parking, security": "poplatky, parkování, ostraha", "Art, wardrobe, catering, transport, insurance": "Výprava, kostýmy, catering, doprava, pojištění", "Generation and look development": "Generování a vývoj vizuálu", "AI cast, scenes, compute": "AI herci, scény, výpočetní výkon", "Post-production": "Postprodukce", "edit, grade, VFX, sound, music, voice": "střih, grading, VFX, zvuk, hudba, hlas", "Formats": "Formáty", "Indicative example: 30\" TV spot with 15\" and 6\" cutdowns and 9:16, 4:5 and 1:1 versions, Central European rates, thousands of CZK without VAT. Every brief gets its own itemised quote.": "Orientační příklad: 30\" TV spot s 15\" a 6\" verzemi a formáty 9:16, 4:5 a 1:1, ceny ve střední Evropě, v tisících Kč bez DPH. Každé zadání dostane vlastní rozpočet po položkách.", "How we got these numbers →": "Odkud ta čísla máme →", "Work": "Práce", "On set. Without a set.": "Na place. Bez place.", "Commercials, campaign films and our own concepts. Open any film to watch it with sound.": "Reklamy, kampaňové filmy a naše vlastní koncepty. Otevřete libovolný film a pusťte si ho se zvukem.", "See all work →": "Všechna práce: filmy a obrazové kampaně →", "Contact": "Kontakt", "Got a brief?": "Máte zadání?", "Tell us what the film has to do. Half a page is enough. You'll get a first idea and an itemised budget.": "Napište nám, co má film udělat. Stačí půl stránky. Dostanete první nápad a rozpočet po položkách.", "Send a brief": "Poslat zadání", "Holečkova 50, Prague, Czech Republic · Serving customers worldwide ·": "Holečkova 50, Praha, Česká republika · Zákazníky obsluhujeme po celém světě ·", "Scroll to turn · keep scrolling to enter": "Rolujte · rolujte dál pro vstup", "All work": "Všechna práce", "Film campaigns": "Filmové kampaně", "Image campaigns": "Obrazové kampaně", "Commercials, campaign films and brand films": "Reklamy, kampaňové filmy a značkové filmy", "Product images, key visuals and social posts": "Produktové obrázky, key visuály a příspěvky na sítě", "Prototype: the image campaigns fill in as soon as the images are in.": "Prototyp: obrazové kampaně se doplní, jakmile budou obrázky.", "Prague": "Praha", "Czech Republic": "Česká republika", "Serving customers worldwide": "Zákazníky obsluhujeme po celém světě", "New business": "Nová spolupráce", "Follow": "Sledujte nás", "Films": "Filmy", "Enter": "Vstoupit", "Back to the films": "Zpět k filmům", "Commercial": "Reklama", "Campaign film": "Kampaňový film", "Brand film": "Značkový film", "Studio reel": "Studiový reel", "Concept": "Koncept", "Client": "Klient", "Film title": "Název filmu", "Project": "Projekt", "Watch full screen": "Na celou obrazovku", "Brand": "Značka", "Type": "Typ", "Length": "Délka", "Direction": "Režie", "The brief": "Zadání", "What the brand needed, in two sentences.": "Co značka potřebovala, ve dvou větách.", "How it was made": "Jak vznikl", "Shots generated and used, production time, formats delivered.": "Počet vygenerovaných a použitých záběrů, doba výroby, dodané formáty.", "Prototype: client or concept label and the short case study follow from your notes.": "Prototyp: označení klient/koncept a krátká případová studie se doplní podle poznámek.", "How we got these numbers": "Odkud ta čísla máme", "The example is a typical brief: a 30-second TV spot with 15 and 6-second cutdowns and vertical, 4:5 and square versions. The shoot column uses Central European market rates for a two-day commercial shoot with a crew of about 25. The BRUXTOR column is what the same brief costs with us.": "Příklad je typické zadání: třicetisekundový TV spot s 15 a 6sekundovými verzemi a verzemi na výšku, 4:5 a čtvercovými. Sloupec Natáčení vychází z tržních cen ve střední Evropě za dvoudenní natáčení reklamy se štábem asi 25 lidí. Sloupec BRUXTOR je cena téhož zadání u nás.", "What the shoot column is built from": "Z čeho se skládá sloupec Natáčení", "Prague crews for commercials": "Pražské štáby pro reklamy", "roughly €1,000–10,000 per shoot day": "zhruba 1 000–10 000 € za natáčecí den", "Director or DOP, Western Europe": "Režisér nebo kameraman, západní Evropa", "€700–1,800 per day, ±40% by country": "700–1 800 € za den, ±40 % podle země", "Actors, featured extras": "Herci, vybraná komparsa", "CZK 8,000–80,000 · 2,500–8,000 + agency fee": "8 000–80 000 Kč · 2 500–8 000 Kč + provize agentury", "Private location in Czechia": "Soukromá lokace v Česku", "CZK 3,000–30,000 per day": "3 000–30 000 Kč za den", "Old Town Square, Prague": "Staroměstské náměstí, Praha", "CZK 180,000 per shoot day, doubled from 90,000": "180 000 Kč za natáčecí den, zdvojnásobeno z 90 000 Kč", "What doesn't change": "Co se nemění", "Script, direction, edit, grade and sound are paid for in both columns. That's the part we never cut. What disappears is the shoot itself: shoot days, crew on set, kit rental, locations, cast buyouts, and the reshoot when something goes wrong.": "Scénář, režie, střih, grading a zvuk se platí v obou sloupcích. Tohle nikdy nešetříme. Mizí samotné natáčení: natáčecí dny, štáb na place, pronájem techniky, lokace, odkupy práv herců a opakované natáčení, když se něco pokazí.", "Sources": "Zdroje", "HayotFilms: video production crew rates in Prague": "HayotFilms: ceny filmových štábů v Praze", "Camera crew cost guide, European day rates": "Přehled nákladů na kameramanský štáb, denní sazby v Evropě", "FOCAL: working conditions in the Czech Republic": "FOCAL: pracovní podmínky v České republice", "Location fees for filming in Czech homes": "Poplatky za natáčení v českých bytech", "ČTK: Prague raises filming fees in public spaces": "ČTK: Praha zvyšuje poplatky za natáčení ve veřejném prostoru", "CzechCrunch: an AI car ad vs. a 4–7 million CZK shoot": "CzechCrunch: AI reklama na auto vs. natáčení za 4–7 milionů Kč", "Indicative figures, without VAT. Every brief gets its own itemised quote.": "Orientační částky bez DPH. Každé zadání dostane vlastní rozpočet po položkách.", "Send it as it is. Half a page is enough.": "Pošlete ho, jak je. Stačí půl stránky.", "Name": "Jméno", "What do you need": "Co potřebujete", "Commercial spot": "Reklamní spot", "Full campaign": "Celá kampaň", "Something else": "Něco jiného", "Budget": "Rozpočet", "Not sure yet": "Zatím nevím", "Under €5k": "Do 5 tis. €", "€5–15k": "5–15 tis. €", "€15–40k": "15–40 tis. €", "€40k+": "40+ tis. €", "Brand, what the film should do, deadline.": "Značka, co má film udělat, termín.", "Send brief": "Odeslat zadání", "Prototype: e-mail, budget bands and form delivery are placeholders.": "Prototyp: e-mail, rozpočtová pásma a doručení formuláře jsou zatím zástupné.", "Add your name and a valid e-mail.": "Doplňte jméno a platný e-mail.", "Prototype: the form is not connected yet, nothing was sent.": "Prototyp: formulář zatím není napojený, nic se neodeslalo.", "Image goes here": "Zde bude obrázek", "Product image": "Produktový obrázek", "Social post": "Příspěvek na sítě", "Play showreel with sound": "Pustit showreel se zvukem", "BRUXTOR Production, back to the films": "BRUXTOR Production, zpět k filmům", "Sections": "Sekce", "Close all work": "Zavřít všechnu práci", "Footer": "Patička", "Details": "Detaily", "Close": "Zavřít", "Film player": "Přehrávač filmu", "Close player": "Zavřít přehrávač", "Language": "Jazyk", "BRUXTOR — Into the Film": "BRUXTOR — Do filmu", "BRUXTOR is an AI film production studio in Prague: commercials, brand films and campaigns.": "BRUXTOR je studio AI filmové produkce v Praze: reklamy, značkové filmy a kampaně.", "A boy in his first suit waits at a night bus stop, flowers in hand. Then the car pulls up.": "Chlapec v prvním obleku čeká na nočním autobusovém stanovišti s kyticí v ruce. Pak přijede auto.", "Every morning brings another warning. They still get up, still make coffee, and carry a grief no one sees.": "Každé ráno přináší další varování. Přesto vstanou, uvaří si kávu a nesou zármutek, který nikdo nevidí.", "A young priest, an old woman at the altar, and something moving in the light above them.": "Mladý kněz, stará žena u oltáře a cosi, co se pohybuje ve světle nad nimi.", "Hundreds of dancers in folk costume, from the village square to a monument on the hill.": "Stovky tanečníků v krojích, od vesnického náměstí až k pomníku na kopci.", "Faces and places that never existed, filmed as if they did.": "Tváře a místa, která nikdy neexistovala, natočená, jako by existovala."};
+let LANG='en';try{LANG=localStorage.getItem('bx-lang')==='cs'?'cs':'en'}catch(e){}
+const tr=t=>LANG==='cs'&&CS[t]!==undefined?CS[t]:t;
+const I18N_ATTR=['aria-label','placeholder','alt'];
+function i18n(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{if(n.__o===undefined)n.__o=n.nodeValue;const m=n.__o.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return;const k=m[2].replace(/\s+/g,' ');n.nodeValue=m[1]+tr(k)+m[3]});
+  (root.querySelectorAll?root.querySelectorAll('[aria-label],[placeholder],[alt]'):[]).forEach(el=>{el.__a=el.__a||{};I18N_ATTR.forEach(a=>{if(!el.hasAttribute(a))return;if(el.__a[a]===undefined)el.__a[a]=el.getAttribute(a);el.setAttribute(a,tr(el.__a[a]))})})}
+const metaH=a=>a.filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' · ');
+
+/* Projects, in the order they appear. kind: set to 'Client' or 'Concept' once confirmed. */
+const MAIL='hello@bruxtor.cz';
+const WORK=[
+  {id:'mercedes',brand:'Mercedes-Benz',title:'First Date',fmt:'Commercial',kind:'',dur:'0:19',formats:'16:9 · 9:16',line:'A boy in his first suit waits at a night bus stop, flowers in hand. Then the car pulls up.',video:'films/mercedes.mp4',vv:'films/mercedes-v.mp4',vposter:'films/mercedes-v.jpg',poster:'films/mercedes.jpg',x:-440,y:40,z:94},
+  {id:'helpage',brand:'HelpAge International',title:'The Grief No One Sees',fmt:'Campaign film',kind:'',dur:'0:30',formats:'16:9',line:'Every morning brings another warning. They still get up, still make coffee, and carry a grief no one sees.',video:'films/helpage.mp4',poster:'films/helpage.jpg',x:450,y:-40,z:99},
+  {id:'smadny-mnich',brand:'Smädný Mních',title:'Communion',fmt:'Commercial',kind:'',dur:'0:18',formats:'9:16',line:'A young priest, an old woman at the altar, and something moving in the light above them.',vv:'films/smadny-mnich-v.mp4',poster:'films/smadny-mnich-v.jpg',land:false,x:-430,y:-60,z:104},
+  {id:'folklore',brand:'BRUXTOR',title:'Slovak Folklore',fmt:'Short music film',kind:'Concept',dur:'1:09',formats:'16:9',line:'Hundreds of dancers in folk costume, from the village square to a monument on the hill.',video:'films/folklore.mp4',poster:'films/folklore.jpg',x:440,y:50,z:109},
+  {id:'paolo',brand:'BRUXTOR',title:'Paolo',fmt:'Studio reel',kind:'Concept',dur:'0:30',formats:'16:9 · 9:16',line:'Faces and places that never existed, filmed as if they did.',video:'films/paolo.mp4',vv:'films/paolo-v.mp4',vposter:'films/paolo-v.jpg',poster:'films/paolo.jpg',x:-410,y:10,z:114}];
+WORK.forEach(w=>{w.s='#000';});
+/* the opening shows only the wide, full-quality films */
+const LAND=WORK.filter(w=>w.land!==false);
+const N=LAND.length;
+const tall=innerWidth<innerHeight;
+const srcOf=w=>w.video||w.vv;
+const vidHTML=(w,pre,wide)=>`<video muted loop playsinline preload="${pre||'none'}" poster="${esc(w.poster)}" src="${esc(wide?(w.video||w.vv):srcOf(w))}"></video>`;
+const filmHTML=w=>`<div class="film">${vidHTML(w,'auto')}</div>`;
+const meta=w=>[w.fmt,w.kind,w.dur].filter(Boolean).join(' · ');
+
+/* ---------- opening: the credit drum ---------- */
+$('bgs').innerHTML=LAND.map(w=>`<div class="bg">${filmHTML(w)}</div>`).join('');
+$('wheel').innerHTML=[-1,0,1].map(c=>LAND.map((w,i)=>`<a class="row" href="#" data-g="${c*N+i}" data-i="${i}"><span class="a">${esc(w.brand)}</span><span class="b">${esc(w.title)}</span></a>`).join('')).join('');
+const rows=[...document.querySelectorAll('.row')].map(el=>({el,g:+el.dataset.g}));
+const bgs=[...document.querySelectorAll('.bg')].map(el=>({el,v:el.querySelector('video'),playing:false}));
+let pos=0,tgt=0,lastIn=0;const MAXP=N-1;
+const drawLand=()=>{const step=innerWidth<820?64:54;
+  for(const r of rows){const o=r.g-pos,a=Math.abs(o);
+    if(a>4.2){if(r.vis!==0){r.el.style.visibility='hidden';r.vis=0}continue}
+    if(r.vis!==1){r.el.style.visibility='visible';r.vis=1}
+    r.el.style.transform=`translateY(${(o*step*(1-Math.min(a,4)*.04)-27).toFixed(2)}px) scaleY(${(1-Math.min(a,4)*.07).toFixed(3)})`;
+    r.el.style.opacity=Math.max(0,1-a*.34).toFixed(3);r.el.style.filter=a>1.2?`blur(${((a-1.2)*1.4).toFixed(2)}px)`:'none';
+    r.el.classList.toggle('on',a<.5)}
+  bgs.forEach((b,i)=>{const d=pos-i,op=Math.max(0,1-Math.abs(d));b.el.style.opacity=op.toFixed(3);
+    const want=op>.02&&!inside;if(b.v&&want!==b.playing){b.playing=want;want?b.v.play().catch(()=>{}):b.v.pause()}})};
+$('wheel').addEventListener('click',e=>{const a=e.target.closest('.row');if(!a)return;e.preventDefault();const i=+a.dataset.i;
+  if(Math.abs(i-pos)>.5){tgt=i;lastIn=performance.now()}else openView('project',LAND[i])});
+
+/* ---------- the film world ---------- */
+$('works').outerHTML=WORK.filter(w=>w.id!=='paolo'&&w.video).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="560" data-mx="0" data-my="-130" data-mw=".8"><div class="frame r169">${vidHTML(w,'none',true)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
+const STOPS=[[18,'Showreel'],[32,'About'],[46,'Production'],[58,'How it’s made'],[70,'The numbers'],[84,'Work'],[126,'Contact'],[135,'BRUXTOR Production']];
+const MINC=18,MAXC=135;
+const GO={work:84,production:46,about:32,contact:126,numbers:70};
+const SEQ=[0,2,1,3,4,5],BOUNDS=[26,39,77,119,130],HW=6;
+const worlds=c=>{const t=BOUNDS.map(b=>ss(b-HW,b+HW,c)),w=[0,0,0,0,0,0];
+  w[SEQ[0]]=1-t[0];for(let i=1;i<SEQ.length;i++)w[SEQ[i]]=t[i-1]*(i<t.length?1-t[i]:1);return w};
+$('strip').insertAdjacentHTML('beforeend',STOPS.map(([z])=>`<span class="tick" style="left:${(z-MINC)/(MAXC-MINC)*100}%"></span>`).join(''));
+const OBJ=[...document.querySelectorAll('.o3')].map(el=>({el,z:+el.dataset.z,x:+(el.dataset.x||0),y:+(el.dataset.y||0),w:+(el.dataset.w||0),sp:el.dataset.sp?+el.dataset.sp:null,mx:el.dataset.mx,my:el.dataset.my,mw:el.dataset.mw?+el.dataset.mw:null}));
+const stage=$('stage');
+const aboutPhoto=OBJ.find(o=>o.el.querySelector('img[alt^="Daniel"]')),aboutTxt=OBJ.find(o=>o.el.classList.contains('txt')&&o.z===38.2);
+{const t=aboutTxt&&aboutTxt.el;if(t){const cb=()=>t.classList.toggle('bot',t.scrollTop+t.clientHeight>=t.scrollHeight-4);t.addEventListener('scroll',cb,{passive:true});setTimeout(cb,0);addEventListener('resize',cb)}}
+let P=1,m=1,sx=1,sy=1,kw=1,mob=false;
+const layout=()=>{P=innerHeight/2*1.7320508;m=P/6;stage.style.perspective=P+'px';
+  sx=innerWidth/1440;sy=Math.min(innerHeight/900,1.2);kw=Math.min(sx,innerHeight/900);mob=innerWidth<820;
+  if(mob){if(aboutPhoto){aboutPhoto.my=String(Math.round(innerHeight/2-185));aboutPhoto.mx='0';aboutPhoto.mw=innerHeight<780?.26:.3}
+    if(aboutTxt){aboutTxt.my='-105';const mh=Math.max(180,innerHeight-340);aboutTxt.el.style.maxHeight=mh+'px';aboutTxt.el.classList.add('scr')}}
+  else if(aboutTxt){aboutTxt.el.style.maxHeight='';aboutTxt.el.classList.remove('scr')}
+  OBJ.forEach(o=>{if(o.z0===undefined)o.z0=o.z;if(o.el.classList.contains('work'))o.z=o.z0-(mob?5:0);if(!o.w)return;let w=Math.min(Math.max(o.w*kw,o.w*.45),innerWidth*.88);
+    if(mob&&o.el.classList.contains('work'))w=innerWidth*(o.w<300?.3:.72);if(mob&&o.mw)w=innerWidth*o.mw;if(mob&&o.el.classList.contains('txt'))w=innerWidth*.9;o.el.style.width=w+'px'})};
+/* the numbers panel shrinks to fit short screens */
+{const n=document.querySelector('.nums');if(n){const z=document.createElement('div');z.className='nz';while(n.firstChild)z.appendChild(n.firstChild);n.appendChild(z);
+  const fit=()=>{z.style.zoom=Math.min(1,(innerHeight-175)/700).toFixed(3)};fit();addEventListener('resize',fit)}}
+layout();addEventListener('resize',layout);
+
+/* ---------- state, transitions and input ---------- */
+let inside=false,cam=0,ctgt=0,busy=0,over=0,overT=0,held=false,heldT=0,drawerOpen=false;
+const ind=$('ind'),indt=$('indt');
+const hold=()=>{held=true;clearTimeout(heldT);heldT=setTimeout(()=>{held=false},380)};
+const resetOver=()=>{over=0;ind.classList.remove('show')};
+const fill=(label,n)=>{indt.textContent=tr(label);ind.classList.add('show');ind.querySelector('i').style.setProperty('--p',Math.min(1,n/320))};
+const enter=to=>{if(inside){ctgt=to;return}inside=true;cam=-6;ctgt=to;document.body.classList.add('in');busy=performance.now()+1200;resetOver();hold();markNav()};
+const leave=()=>{if(!inside)return;inside=false;document.body.classList.remove('end');closeDrawer();document.body.classList.remove('in');busy=performance.now()+1300;resetOver();hold();tgt=pos=MAXP;markNav()};
+const landInput=dy=>{lastIn=performance.now();
+  if(dy>0&&tgt>=MAXP-.001&&pos>MAXP-.05){if(held){hold();return}over+=Math.min(dy,120);clearTimeout(overT);overT=setTimeout(resetOver,700);fill('Enter',over);if(over>320)enter(MINC);return}
+  tgt=Math.max(0,Math.min(MAXP,tgt+dy*.0042));resetOver()};
+const stopIdx=()=>STOPS.reduce((b,st,k)=>Math.abs(st[0]-ctgt)<Math.abs(STOPS[b][0]-ctgt)?k:b,0);
+const stepStop=dir=>{if(!inside)return;const n=stopIdx()+dir;if(n<0){leave();return}if(n>=STOPS.length)return;ctgt=STOPS[n][0];lastIn=performance.now();resetOver()};
+let dirLast=0;
+const nearStop=z=>STOPS.reduce((m,st)=>Math.min(m,Math.abs(st[0]-z)),1e9);
+const UPP=.07; /* camera units per finger pixel */
+const worldInput=dy=>{if(held){hold();return}
+  if(dy<0&&ctgt<=MINC+.01){over-=dy;clearTimeout(overT);overT=setTimeout(resetOver,700);fill('Back to the films',over);if(over>320)leave();return}
+  const mag=Math.abs(dy);if(mag<1)return;
+  /* free scroll: faster flicks travel further, a soft detent slows you near each section */
+  const accel=1+Math.min(1.6,mag/140),det=nearStop(ctgt)<2?.45:1;
+  ctgt=Math.max(MINC,Math.min(MAXC,ctgt+dy*.042*accel*det));dirLast=dy>0?1:-1;lastIn=performance.now();resetOver()};
+/* where to settle when the gesture ends: lean in the direction of travel, so a short push commits */
+const settleTarget=()=>{const z=STOPS.map(s=>s[0]);if(ctgt<=z[0])return z[0];let i=0;while(i<z.length-1&&z[i+1]<=ctgt)i++;if(i>=z.length-1)return z[z.length-1];
+  const f=(ctgt-z[i])/(z[i+1]-z[i]);if(dirLast===0)return f>.5?z[i+1]:z[i];return dirLast>0?(f>.3?z[i+1]:z[i]):(f<.7?z[i]:z[i+1])};
+const input=dy=>{if(drawerOpen||portOpen||fs.classList.contains('on'))return;if(busy>performance.now()){hold();return}inside?worldInput(dy):landInput(dy)};
+addEventListener('wheel',e=>{if(drawerOpen||portOpen||document.getElementById('fs').classList.contains('on'))return;e.preventDefault();const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;input(e.deltaY*k)},{passive:false});
+let ty=null;
+let td=null,dragging=false;
+const finishDrag=()=>{if(!td)return;const d=td;td=null;dragging=false;const now=performance.now();
+  const last=d.pts[d.pts.length-1],ref=d.pts.find(q=>last[0]-q[0]<=120)||d.pts[0],v=last[0]>ref[0]?(ref[1]-last[1])/(last[0]-ref[0]):0;
+  if(Math.abs(v)>.25){ctgt=Math.max(MINC,Math.min(MAXC,ctgt+v*220*UPP));dirLast=v>0?1:-1}
+  if(d.leave){leave();return}
+  lastIn=now-120;resetOver()};
+addEventListener('touchstart',e=>{if(drawerOpen||portOpen)return;const y=e.touches[0].clientY;ty=y;
+  if(inside&&busy<=performance.now()&&!held){const sc=e.target.closest&&e.target.closest('.scr');td={y,c0:ctgt,pts:[[performance.now(),y]],sc:sc&&sc.scrollHeight>sc.clientHeight+2?sc:null,decided:false};dragging=true;lastIn=performance.now()+99999}else td=null},{passive:true});
+addEventListener('touchmove',e=>{if(drawerOpen||portOpen||ty==null)return;const y=e.touches[0].clientY;
+  if(inside){if(!td)return;
+    if(td.sc&&!td.decided){const mv=td.y-y;if(Math.abs(mv)<8)return;const sc=td.sc,up=mv>0,atB=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2,atT=sc.scrollTop<=1;
+      if((up&&!atB)||(!up&&!atT)){td=null;dragging=false;ty=y;lastIn=performance.now();return}td.decided=true}
+    const now=performance.now();td.pts.push([now,y]);if(td.pts.length>12)td.pts.shift();
+    const dy=td.y-y,raw=td.c0+dy*UPP;
+    if(raw<MINC){const o=(MINC-raw)/UPP;ctgt=MINC;fill('Back to the films',o*320/110);td.leave=o>110}
+    else{td.leave=false;ctgt=Math.min(MAXC,raw);resetOver()}
+    if(Math.abs(dy)>3)dirLast=dy-(td.pdy||0)>=0?1:-1;td.pdy=dy;
+    return}
+  const dy=(ty-y)*1.6;ty=y;input(dy)},{passive:true});
+addEventListener('touchend',()=>{ty=null;finishDrag()});
+addEventListener('touchcancel',()=>{ty=null;finishDrag()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(drawerOpen)closeDrawer();else if(portOpen)closePort();return}if(drawerOpen||portOpen||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const down=['ArrowDown','PageDown',' '].includes(e.key),up=['ArrowUp','PageUp'].includes(e.key);if(!down&&!up)return;e.preventDefault();
+  if(!inside){if(down){if(tgt>=MAXP-.01)enter(MINC);else tgt=Math.min(MAXP,Math.round(tgt)+1)}else tgt=Math.max(0,Math.round(tgt)-1);lastIn=performance.now();return}
+  stepStop(down?1:-1)});
+document.querySelector('.top').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(portOpen)closePort();
+  if(g==='home'){leave();return}lastIn=performance.now()+99999;enter(GO[g])});
+$('aup').addEventListener('click',()=>stepStop(-1));$('adn').addEventListener('click',()=>stepStop(1));
+$('strip').addEventListener('click',e=>{const r=$('strip').getBoundingClientRect();ctgt=MINC+(e.clientX-r.left)/r.width*(MAXC-MINC);lastIn=performance.now()});
+const markNav=()=>{let cur=null;if(inside){for(const [k,z] of Object.entries(GO))if(Math.abs(cam-z)<10)cur=k}
+  document.querySelectorAll('.top [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===cur))};
+
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go2]');if(g){ctgt=GO[g.dataset.go2];lastIn=performance.now()+99999}});
+/* drawer */
+function openView(v,w,src){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+  if(w){$('pname').textContent=w.brand+' - '+w.title;$('ptype').innerHTML=metaH([w.fmt,w.kind,w.dur]);$('pclient').textContent=w.brand;$('pkind').innerHTML=metaH([w.fmt,w.kind]);$('pdur').textContent=w.dur;$('pfmts').textContent=w.formats;$('pline').textContent=w.line;
+    const pv=$('pvid');pv.poster=w.poster;const s2=src||srcOf(w),vert=s2===w.vv;pv.src=s2;pv.muted=false;pv.currentTime=0;pv.play().catch(()=>{});$('pframe').classList.toggle('r916',vert);$('pframe').classList.toggle('r169',!vert);$('pframe').style.maxWidth=vert?'300px':'';$('pframe').style.margin=vert?'24px auto 0':''}
+  i18n($('drawer'));$('drawer').scrollTop=0;document.body.classList.add('dopen');drawerOpen=true;setTimeout(()=>$('close').focus(),300)}
+function closeDrawer(){document.body.classList.remove('dopen');drawerOpen=false;const pv=$('pvid');if(pv){pv.pause()}}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openView(o.dataset.open);
+  const p=e.target.closest('[data-p]');if(p){e.preventDefault();openView('project',WORK.find(w=>w.id===p.dataset.p),p.dataset.src)}});
+$('close').addEventListener('click',closeDrawer);
+$('play').addEventListener('click',()=>openView('project',WORK.find(w=>w.id==='paolo')));
+$('form').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(!f.name.value.trim()||!/^\S+@\S+\.\S+$/.test(f.email.value)){$('ok').textContent=tr('Add your name and a valid e-mail.');return}
+  const body=['Name: '+f.name.value.trim(),'E-mail: '+f.email.value.trim(),'Need: '+f.type.value,'Budget: '+f.budget.value,'','Brief:',f.msg.value.trim()].join('\n');
+  const a=document.createElement('a');a.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Brief: '+f.name.value.trim())+'&body='+encodeURIComponent(body);a.target='_top';document.body.appendChild(a);a.click();a.remove();
+  $('ok').textContent=tr('Opening your e-mail app with the brief. If nothing opens, write to ')+MAIL})
+
+
+/* portfolio page: all films, then image campaigns */
+/* every film and every version in its own shape: wide, vertical */
+const PORT=[];WORK.forEach(w=>{if(w.video)PORT.push({w,src:w.video,poster:w.poster,ar:16/9,f:'16:9'});if(w.vv)PORT.push({w,src:w.vv,poster:w.vposter||w.poster,ar:9/16,f:'9:16'})});
+$('pfilm').innerHTML=PORT.map(x=>`<a class="pt" href="#" data-p="${x.w.id}" data-src="${esc(x.src)}" style="--ar:${x.ar.toFixed(4)}"><video muted loop playsinline preload="none" poster="${esc(x.poster)}" src="${esc(x.src)}"></video><span class="pc">${esc(x.w.brand)} - ${esc(x.w.title)}<small>${metaH([x.w.fmt])} · ${x.f} · ${esc(x.w.dur)}</small></span></a>`).join('');
+/* Image campaigns. Add {brand,title,src:'images/x.jpg',shape:'sq'|'tall'|''} entries as the images arrive. */
+let portOpen=false;
+const pvids=[...document.querySelectorAll('#pfilm video')];
+const openPort=sec=>{portOpen=true;document.body.classList.add('portopen');
+  pvids.forEach(v=>{v.preload='metadata'});
+  requestAnimationFrame(()=>$('port').scrollTo({top:0,behavior:'smooth'}))};
+const closePort=()=>{portOpen=false;document.body.classList.remove('portopen');pvids.forEach(v=>v.pause())};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-port]');if(b){e.preventDefault();openPort(b.dataset.port)}});
+$('pclose').addEventListener('click',closePort);
+document.querySelectorAll('#pfilm .pt').forEach(t=>{const v=t.querySelector('video');
+  t.addEventListener('pointerenter',()=>{v.preload='auto';v.play().catch(()=>{})});t.addEventListener('pointerleave',()=>v.pause())});
+
+
+/* full-screen player: the film in its own frame and resolution */
+const fs=$('fs'),fsv=$('fsv');
+const openFS=()=>{const pv=$('pvid');if(!pv.src)return;const t=pv.currentTime||0;pv.pause();
+  fsv.poster=pv.poster;fsv.src=pv.src;fsv.currentTime=t;fs.classList.add('on');fsv.muted=false;fsv.play().catch(()=>{});
+  try{const r=fsv.requestFullscreen||fsv.webkitRequestFullscreen;if(r){const p=r.call(fsv);if(p&&p.catch)p.catch(()=>{})}else if(fsv.webkitEnterFullscreen){fsv.webkitEnterFullscreen()}}catch(e){}};
+const closeFS=()=>{const t=fsv.currentTime||0;fsv.pause();fs.classList.remove('on');wasFull=false;
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  const pv=$('pvid');if(pv&&drawerOpen){pv.currentTime=t}};
+$('fsb').addEventListener('click',openFS);
+$('pvid').addEventListener('dblclick',openFS);
+$('fsx').addEventListener('click',closeFS);
+let wasFull=false;
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){wasFull=true;return}if(wasFull&&fs.classList.contains('on')){wasFull=false;closeFS()}});
+document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement&&wasFull&&fs.classList.contains('on')){wasFull=false;closeFS()}});
+fsv.addEventListener('webkitendfullscreen',()=>{if(fs.classList.contains('on'))closeFS()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fs.classList.contains('on')){e.stopImmediatePropagation();closeFS()}},true);
+
+/* ---------- WebGL: one particle cloud, five places ---------- */
+const cv=$('c');
+const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const HEAD=`uniform float uAsp;uniform vec4 uWa;uniform float uW4,uW5;
+float beam(vec2 uv,float w){vec2 p=vec2(uv.x*uAsp,uv.y);vec2 S=vec2(-.18*uAsp,1.3);vec2 T=vec2(.74*uAsp,.26);
+vec2 A=normalize(T-S);vec2 v=p-S;float al=dot(v,A);float pe=abs(v.x*A.y-v.y*A.x);float an=atan(pe,max(al,1e-3));
+return smoothstep(w,w*.1,an)*smoothstep(3.4,.35,al);}`;
+const VS=`attribute vec4 aS;uniform float uTravel,uTime,uFlick,uH;uniform vec2 uMouse,uTilt;
+varying vec3 vC;varying float vA,vSoft;const float L=70.;${HEAD}
+void main(){float d=mod(aS.z*L-uTravel,L)+.2;float t=uTime;
+vec3 p0=vec3(aS.x*24.+sin(t*.21+aS.w*40.)*.4,mod(aS.y*14.+14.+t*(.04+aS.w*.1),28.)-14.,-d);
+float ring=step(.42,aS.w);float a=aS.x*3.14159+t*.05;float dq=mix(d,floor(d/1.9)*1.9+.95,ring);
+float R=5.4+(1.-ring)*fract(aS.y*9.)*.8;float spr=step(.9,fract(aS.y*7.));
+vec3 p1=vec3(cos(a)*R*1.3,sin(a)*R,-dq);
+vec3 p2=vec3(aS.x*18.+sin(t*.13+aS.w*20.)*.6,aS.y*9.+sin(t*.25+aS.w*30.)*.5,-d);
+float g=fract(aS.w*13.7);float lamp=step(.84,g);float lz=step(.42,g)*(1.-lamp);
+vec3 p3=vec3(aS.x*18.,-3.,-(floor(d/2.4)*2.4+1.2));
+if(lz>.5)p3=vec3(floor(aS.x*7.+.5)*2.4,-3.,-d);
+if(lamp>.5)p3=vec3(floor(aS.x*2.+.5)*4.8+aS.y*1.1,4.3+fract(aS.w*91.)*.5,-(floor(d/7.)*7.+3.5)+fract(aS.w*57.)*.3);
+float star=step(.8,fract(aS.w*5.3));
+vec3 p4=vec3(aS.x*34.,-2.6+sin(aS.x*9.+d*.25)*.55+sin(d*.6+aS.x*3.)*.25,-d);
+if(star>.5)p4=vec3(aS.x*44.,1.2+abs(aS.y)*10.,-d);
+/* 5 embers: sparks rising from fire on a night set */
+float rs=.25+aS.w*.55;vec3 p5=vec3(aS.x*20.+sin(t*.9+aS.w*60.)*.5*(1.+aS.w),mod(aS.y*11.+11.+t*rs,22.)-11.,-d);
+vec3 p=p0*uWa.x+p1*uWa.y+p2*uWa.z+p3*uWa.w+p4*uW4+p5*uW5;
+float mx=max(max(max(max(uWa.x,uWa.y),max(uWa.z,uWa.w)),uW4),uW5);float chaos=(1.-mx)*2.;
+p+=vec3(sin(aS.w*50.+t*1.3),cos(aS.x*40.+t),sin(aS.y*30.+t*.7)*.5)*chaos*2.2;
+float dz=max(-p.z,.2);p.x+=uTilt.x*dz*.045;p.y+=uTilt.y*dz*.03;
+float f=1.7320508;vec4 c=vec4(p.x*f/uAsp,p.y*f,(dz/80.*2.-1.)*dz,dz);
+vec2 n=c.xy/c.w;vec2 df=(n-uMouse)*vec2(uAsp,1.);float ds=length(df);
+n+=(df/(ds+1e-4))*exp(-ds*ds*20.)*.12/vec2(uAsp,1.);
+float gw=exp(-ds*ds*55.);float b=beam(n*.5+.5,.15)*uFlick;float em=step(.976,aS.w);
+vec3 iv=vec3(.96,.94,.886),rd=vec3(.88,.14,.1),amb=vec3(1.,.8,.55);
+vec3 c0=mix(mix(iv,vec3(1.,.86,.64),.35),rd,em);float b0=.05+b*1.15+em*.3;
+float rp=.5+.5*sin(dq*.9-t*.6);
+vec3 c1=mix(iv,vec3(.55,.72,1.),.6);float b1=ring*(.3+.45*rp)+(1.-ring)*(.08+spr*.5);
+vec3 c2=rd;float b2=.2+em*.6+step(.93,aS.w)*.25;
+vec3 c3=mix(mix(iv,vec3(.86,.84,.56),.45),amb,lamp);float b3=lamp*.55+lz*.3+(1.-lamp)*(1.-lz)*.22;
+vec3 c4=mix(mix(iv,vec3(1.,.55,.3),.45),vec3(.75,.9,1.),star);float b4=star*.4+(1.-star)*.28*(.6+.4*sin(aS.x*20.));
+float fl=.55+.45*sin(t*(2.+aS.w*5.)+aS.w*80.);float hot=step(.86,fract(aS.w*3.7));
+vec3 c5=mix(vec3(1.,.48,.16),vec3(1.,.86,.55),hot);float b5=(.38+hot*1.1)*fl;
+vec3 col=c0*uWa.x+c1*uWa.y+c2*uWa.z+c3*uWa.w+c4*uW4+c5*uW5;
+float br=b0*uWa.x+b1*uWa.y+b2*uWa.z+b3*uWa.w+b4*uW4+b5*uW5+chaos*.15+gw*.85;
+vSoft=smoothstep(4.,.9,dz);br*=mix(1.,.22,vSoft);
+float sz=uWa.x+uWa.y*.85+uWa.z*1.7+uWa.w*(1.+lamp*.3)+uW4*.95+uW5*(1.1+hot*1.4);
+float fog=smoothstep(L,L*.4,dz)*smoothstep(.2,1.,dz);
+float px=(.025+fract(aS.w*7.13)*.05)*sz*f/dz*uH*.5;gl_PointSize=clamp(px*(1.+gw*.7),1.,80.);
+vA=br*fog;vC=col;gl_Position=vec4(n*c.w,c.z,c.w);}`;
+const FS=`precision mediump float;varying vec3 vC;varying float vA,vSoft;
+void main(){float r=length(gl_PointCoord-.5)*2.;float h=smoothstep(1.,0.,r);
+float a=mix(h*h,smoothstep(1.,.82,r)*.5+smoothstep(.85,0.,r)*.35,vSoft);if(a<.01)discard;gl_FragColor=vec4(vC*a*vA,1.);}`;
+const BVS=`attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}`;
+const BFS=`precision mediump float;uniform vec2 uRes;uniform float uFlick,uTime,uTravel;${HEAD}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+/* a film lamp passing by: only its light, a soft bloom and the shaft it throws through the haze */
+vec3 lamp(vec2 uv,float i,vec3 col){
+  float ph=fract(uTravel*.03+i*.37+.15);
+  float side=mod(i,2.)<.5?-1.:1.;
+  float k=ph*ph;
+  vec2 p=vec2(.5+side*(.06+k*.95)/max(uAsp*.6,.6),.6+k*.62);
+  float fade=smoothstep(0.,.3,ph)*smoothstep(1.,.72,ph);
+  vec2 d=(uv-p)*vec2(uAsp,1.);
+  float r=length(d);
+  float bloom=exp(-r*r*(26.-k*22.))*.55+exp(-r*(9.-k*6.))*.18;
+  vec2 to=(vec2(.5+side*.05,.05)-p)*vec2(uAsp,1.);vec2 dir=normalize(to);
+  float al=dot(d,dir)*-1.;float pe=abs(d.x*dir.y-d.y*dir.x);
+  float wdt=.05+max(al,0.)*.22;
+  float shaft=smoothstep(wdt,0.,pe)*smoothstep(0.,.08,-dot(d,dir))*smoothstep(1.4,.1,-dot(d,dir));
+  return col*(bloom+shaft*.22)*fade;}
+void main(){vec2 uv=gl_FragCoord.xy/uRes;vec2 q=(uv-.5)*vec2(uAsp,1.);
+float nz=h(floor(uv*vec2(160.,90.))+floor(uTime*.5));
+/* booth: teal-black room, warm amber projector beam */
+vec3 c0=vec3(.012,.03,.034)+vec3(1.,.8,.55)*(beam(uv,.2)*.09+beam(uv,.07)*.075)*uFlick;
+/* tunnel: midnight blue with a cold light at the far end */
+vec3 c1=vec3(.01,.022,.05)+vec3(.45,.65,1.)*(exp(-length(q)*6.)*.26+exp(-length(q)*2.)*.05);
+/* darkroom: red safelight */
+vec3 c2=vec3(.5,.04,.03)*(exp(-length((uv-vec2(.5,1.08))*vec2(uAsp*.55,1.))*2.2)*.9+.12)+vec3(.12,.01,.01)*smoothstep(.6,0.,uv.y);
+/* soundstage: olive haze under sodium and tungsten */
+vec3 c3=vec3(.03,.032,.014)+vec3(.62,.6,.3)*smoothstep(.45,1.,uv.y)*.11+vec3(.95,.75,.45)*exp(-abs(uv.y-.5)*28.)*.05;
+/* horizon: teal sky over an orange dawn */
+float hz=uv.y-.47;
+vec3 c4=mix(vec3(.02,.03,.03),vec3(.03,.13,.15),smoothstep(0.,.55,hz))+vec3(.95,.38,.14)*exp(-abs(hz)*13.)*.34+vec3(1.,.82,.6)*exp(-abs(hz)*90.)*.3;
+vec3 c5=mix(vec3(.012,.016,.03),vec3(.002,.004,.01),smoothstep(.2,1.,uv.y))+vec3(.55,.16,.04)*pow(max(0.,1.-uv.y),2.2)*.42+vec3(1.,.45,.12)*exp(-length((uv-vec2(.5,-.12))*vec2(uAsp*.5,1.))*3.)*.18;
+vec3 c=c0*uWa.x+c1*uWa.y+c2*uWa.z+c3*uWa.w+c4*uW4+c5*uW5;
+/* lamps flying past: tungsten and daylight, quieter in the darkroom */
+float lk=(1.-uWa.z*.85)*(1.-uW5*.7);
+c+=(lamp(uv,0.,vec3(1.,.72,.42))+lamp(uv,1.,vec3(.72,.84,1.))+lamp(uv,2.,vec3(1.,.8,.55))*.8)*.42*lk;
+c+=(h(uv+fract(uTime))-.5)*.014;gl_FragColor=vec4(c,1.);}`;
+let draw=()=>{};
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+  const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p};
+  const Pr=prog(VS,FS),B=prog(BVS,BFS),U=(p,n)=>gl.getUniformLocation(p,n);
+  const NP=innerWidth<820?26000:60000,seeds=new Float32Array(NP*4);
+  for(let i=0;i<NP*4;i+=4){seeds[i]=Math.random()*2-1;seeds[i+1]=Math.random()*2-1;seeds[i+2]=Math.random();seeds[i+3]=Math.random()}
+  const sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,seeds,gl.STATIC_DRAW);
+  const tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const aS=gl.getAttribLocation(Pr,'aS'),aP=gl.getAttribLocation(B,'aP');
+  let W=0,H=0,asp=1;
+  const resize=()=>{const r=Math.min(devicePixelRatio||1,1.75);W=cv.width=Math.round(innerWidth*r);H=cv.height=Math.round(innerHeight*r);asp=W/H;gl.viewport(0,0,W,H)};
+  const ro=new ResizeObserver(resize);ro.observe(document.documentElement);resize();
+  draw=(travel,sim,flick,ms,tilt,w)=>{
+    gl.disable(gl.BLEND);gl.useProgram(B);gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);
+    gl.uniform2f(U(B,'uRes'),W,H);gl.uniform1f(U(B,'uAsp'),asp);gl.uniform1f(U(B,'uFlick'),flick);gl.uniform1f(U(B,'uTime'),sim);gl.uniform1f(U(B,'uTravel'),travel);
+    gl.uniform4f(U(B,'uWa'),w[0],w[1],w[2],w[3]);gl.uniform1f(U(B,'uW4'),w[4]);gl.uniform1f(U(B,'uW5'),w[5]);
+    gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(aP);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(Pr);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.enableVertexAttribArray(aS);gl.vertexAttribPointer(aS,4,gl.FLOAT,false,0,0);
+    gl.uniform1f(U(Pr,'uTravel'),travel);gl.uniform1f(U(Pr,'uTime'),sim);gl.uniform1f(U(Pr,'uAsp'),asp);
+    gl.uniform1f(U(Pr,'uFlick'),flick);gl.uniform1f(U(Pr,'uH'),H);gl.uniform2f(U(Pr,'uMouse'),ms.x,ms.y);gl.uniform2f(U(Pr,'uTilt'),tilt.x,tilt.y);
+    gl.uniform4f(U(Pr,'uWa'),w[0],w[1],w[2],w[3]);gl.uniform1f(U(Pr,'uW4'),w[4]);gl.uniform1f(U(Pr,'uW5'),w[5]);
+    gl.drawArrays(gl.POINTS,0,NP);gl.disableVertexAttribArray(aS)};
+}
+
+/* ---------- main loop ---------- */
+const mouse={x:0,y:-3},ms={x:0,y:-3},tilt={x:0,y:0};
+addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=1-e.clientY/innerHeight*2});
+document.addEventListener('pointerleave',()=>{mouse.y=-3});
+let drift=0,sim=0,last=performance.now(),shown=-1,outT=0;
+const chEl=$('chap');
+const frame=now=>{const dt=Math.min((now-last)/1000,.05);last=now;
+  /* drum */
+  if(!inside){if(now-lastIn>260)tgt+=(Math.round(tgt)-tgt)*(1-Math.exp(-dt*5));pos+=(tgt-pos)*(1-Math.exp(-dt*(RM?12:3.2)));drawLand()}
+  /* world: keep drawing while visible or fading */
+  if(inside)outT=now+1600;
+  if(inside||now<outT){
+    if(inside&&!dragging&&now-lastIn>240&&now-lastIn<99000){const t=settleTarget();ctgt+=(t-ctgt)*(1-Math.exp(-dt*3.5));if(Math.abs(t-ctgt)<.02)ctgt=t}
+    {const dl=((inside?ctgt:-6)-cam)*(1-Math.exp(-dt*(RM?8:(dragging?10:(cam<MINC-2?1.8:3.2)))));const mv=(RM||dragging)?1e9:42*dt;cam+=Math.max(-mv,Math.min(mv,dl))}
+    drift+=dt*(RM?0:.35);sim+=dt;
+    const k8=1-Math.exp(-dt*8);ms.x+=(mouse.x-ms.x)*k8;ms.y+=(mouse.y-ms.y)*k8;
+    const mx=mouse.y<-2?0:mouse.x,my=mouse.y<-2?0:mouse.y,k2=1-Math.exp(-dt*2);tilt.x+=(mx-tilt.x)*k2;tilt.y+=(my-tilt.y)*k2;
+    const flick=RM?1:.95-.04*Math.sin(now*.037)*Math.sin(now*.0113)-.025*Math.random();
+    draw(cam*1.4+drift,sim,flick,ms,tilt,worlds(cam));
+    for(const o of OBJ){const d=o.z-cam;
+      if(d<1.5||d>(o.el.classList.contains('work')?27:16)||(mob&&o.el.classList.contains('mh'))){if(o.v!==0){o.el.style.visibility='hidden';o.el.classList.remove('live');o.v=0;const vd=o.el.querySelector('video');if(vd&&o.pl){vd.pause();o.pl=false}}continue}
+      let x=o.x,y=o.y;if(mob&&o.mx!=null){x=+o.mx/sx;y=+o.my/sy}
+      const isW=o.isW===undefined?(o.isW=o.el.classList.contains('work')):o.isW;let op=(isW?ss(26,16,d):ss(13.5,8,d))*ss(2,4.5,d);
+      if(o.sp!=null){const s=ss(17,7,o.sp-cam);x*=s;y*=s;op*=Math.min(1,s*1.4)}
+      const X=x*sx+tilt.x*d*.045*m,Y=-y*sy-tilt.y*d*.03*m,Z=P-d*m;
+      o.el.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) translate(-50%,-50%)`;
+      o.el.style.opacity=op.toFixed(3);o.el.style.zIndex=Math.round(2000-d*10);
+      if(o.v!==1){o.el.style.visibility='visible';o.v=1}
+      o.el.classList.toggle('live',op>.6&&inside);
+      const vd=o.vid===undefined?(o.vid=o.el.querySelector('video')):o.vid;if(vd){const want=inside&&op>.15;if(want!==o.pl){o.pl=want;if(want){vd.preload='auto';vd.play().catch(()=>{})}else vd.pause()}}}
+    const p=Math.max(0,(cam-MINC)/(MAXC-MINC));$('prog').style.width=p*100+'%';$('head').style.left=p*100+'%';
+    document.body.classList.toggle('end',inside&&cam>130.5);$('adn').disabled=!inside||stopIdx()>=STOPS.length-1;let c=0;STOPS.forEach((s,i)=>{if(cam>=s[0]-6)c=i});if(c!==shown){shown=c;chEl.textContent=tr(STOPS[c][1]);markNav()}}
+  requestAnimationFrame(frame)};
+drawLand();requestAnimationFrame(frame);
+
+/* grain */
+{const g=document.createElement('canvas');g.width=g.height=256;const x=g.getContext('2d'),im=x.createImageData(256,256);
+for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+x.putImageData(im,0,0);$('grain').style.background=`url(${g.toDataURL()})`}
+
+/* language switch */
+function setLang(l){LANG=l;try{localStorage.setItem('bx-lang',l)}catch(e){}
+  document.documentElement.lang=l;document.title=tr('BRUXTOR — Into the Film');
+  const md=document.querySelector('meta[name=description]');if(md)md.content=tr('BRUXTOR is an AI film production studio in Prague: commercials, brand films and campaigns.');
+  i18n(document.body);if(shown>-1)chEl.textContent=tr(STOPS[shown][1]);
+  document.querySelectorAll('#lang span').forEach(x=>x.classList.toggle('cur',x.dataset.l===l))}
+$('lang').addEventListener('click',()=>setLang(LANG==='cs'?'en':'cs'));
+setLang(LANG);
+}
+</script>
+</body>
+</html>
