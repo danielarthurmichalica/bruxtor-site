@@ -522,7 +522,14 @@ const layout=()=>{P=innerHeight/2*1.7320508;m=P/6;stage.style.perspective=P+'px'
 /* the numbers panel shrinks to fit short screens */
 {const n=document.querySelector('.nums');if(n){const z=document.createElement('div');z.className='nz';while(n.firstChild)z.appendChild(n.firstChild);n.appendChild(z);
   const fit=()=>{z.style.zoom=Math.min(1,(innerHeight-175)/700).toFixed(3)};fit();addEventListener('resize',fit)}}
-layout();addEventListener('resize',layout);
+/* touch devices: every film gets its own stop, so a swipe walks through the stack one film at a time */
+const WSTOPS=[];
+const workStops=()=>{for(const w of WSTOPS){const i=STOPS.indexOf(w);if(i>-1)STOPS.splice(i,1)}WSTOPS.length=0;
+  if(!(mob||matchMedia('(pointer:coarse)').matches))return;
+  const zs=OBJ.filter(o=>o.el.classList.contains('work')).map(o=>o.z-5).sort((a,b)=>a-b);
+  for(const z of zs){if(STOPS.some(st=>Math.abs(st[0]-z)<3))continue;const e=[z,'Work'];WSTOPS.push(e);STOPS.push(e)}
+  STOPS.sort((a,b)=>a[0]-b[0])};
+layout();workStops();addEventListener('resize',()=>{layout();workStops()});
 
 /* ---------- state, transitions and input ---------- */
 let inside=false,cam=0,ctgt=0,busy=0,over=0,overT=0,held=false,heldT=0,drawerOpen=false;
@@ -549,13 +556,17 @@ const worldInput=dy=>{if(held){hold();return}
 /* where to settle when the gesture ends: lean in the direction of travel, so a short push commits */
 const settleTarget=()=>{const z=STOPS.map(s=>s[0]);if(ctgt<=z[0])return z[0];let i=0;while(i<z.length-1&&z[i+1]<=ctgt)i++;if(i>=z.length-1)return z[z.length-1];
   const f=(ctgt-z[i])/(z[i+1]-z[i]);if(dirLast===0)return f>.5?z[i+1]:z[i];return dirLast>0?(f>.3?z[i+1]:z[i]):(f<.7?z[i]:z[i+1])};
+/* inside the films: one swipe moves at most one film, never skips past the stack */
+const capDrag=(c0,z)=>{if(!WSTOPS.length)return z;const lo=Math.min(...WSTOPS.map(w=>w[0]))-5,hi=Math.max(...WSTOPS.map(w=>w[0]))+2;if(c0<lo||c0>hi)return z;
+  let i=0;for(let k=1;k<STOPS.length;k++)if(Math.abs(STOPS[k][0]-c0)<Math.abs(STOPS[i][0]-c0))i=k;
+  const a=STOPS[Math.max(0,i-1)][0],b=STOPS[Math.min(STOPS.length-1,i+1)][0];return Math.max(a,Math.min(b,z))};
 const input=dy=>{if(drawerOpen||portOpen||fs.classList.contains('on'))return;if(busy>performance.now()){hold();return}inside?worldInput(dy):landInput(dy)};
 addEventListener('wheel',e=>{if(drawerOpen||portOpen||document.getElementById('fs').classList.contains('on'))return;e.preventDefault();const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;input(e.deltaY*k)},{passive:false});
 let ty=null;
 let td=null,dragging=false;
 const finishDrag=()=>{if(!td)return;const d=td;td=null;dragging=false;const now=performance.now();
   const last=d.pts[d.pts.length-1],ref=d.pts.find(q=>last[0]-q[0]<=120)||d.pts[0],v=last[0]>ref[0]?(ref[1]-last[1])/(last[0]-ref[0]):0;
-  if(Math.abs(v)>.25){ctgt=Math.max(MINC,Math.min(MAXC,ctgt+v*220*UPP));dirLast=v>0?1:-1}
+  if(Math.abs(v)>.25){ctgt=capDrag(d.c0,Math.max(MINC,Math.min(MAXC,ctgt+v*220*UPP)));dirLast=v>0?1:-1}
   if(d.leave){leave();return}
   lastIn=now-120;resetOver()};
 addEventListener('touchstart',e=>{if(drawerOpen||portOpen)return;const y=e.touches[0].clientY;ty=y;
@@ -567,7 +578,7 @@ addEventListener('touchmove',e=>{if(drawerOpen||portOpen||ty==null)return;const 
     const now=performance.now();td.pts.push([now,y]);if(td.pts.length>12)td.pts.shift();
     const dy=td.y-y,raw=td.c0+dy*UPP;
     if(raw<MINC){const o=(MINC-raw)/UPP;ctgt=MINC;fill('Back to the films',o*320/110);td.leave=o>110}
-    else{td.leave=false;ctgt=Math.min(MAXC,raw);resetOver()}
+    else{td.leave=false;ctgt=capDrag(td.c0,Math.min(MAXC,raw));resetOver()}
     if(Math.abs(dy)>3)dirLast=dy-(td.pdy||0)>=0?1:-1;td.pdy=dy;
     return}
   const dy=(ty-y)*1.6;ty=y;input(dy)},{passive:true});
