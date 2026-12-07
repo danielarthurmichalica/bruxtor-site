@@ -339,7 +339,7 @@ body.portopen .top{background:linear-gradient(#000 68%,rgba(0,0,0,0))}
 
 <div id="stage">
   <div class="o3" data-z="24" data-w="900">
-    <div class="frame r169" id="reelf"><video muted loop playsinline preload="none" poster="films/showreel.jpg" src="films/showreel-loop.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><button class="play" id="play" aria-label="Play showreel with sound"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><span class="tag" id="reelt">BRUXTOR · Showreel · 1:28</span></div>
+    <div class="frame r169" id="reelf"><video muted loop playsinline preload="none" poster="films/paolo.jpg" src="films/paolo.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><button class="play" id="play" aria-label="Play showreel with sound"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><span class="tag" id="reelt">BRUXTOR · Paolo · 0:30</span></div>
     <div class="cap">Thirty seconds. No cameras.</div>
     <p class="small">Written, cast, lit and edited by people. Then generated.</p>
   </div>
@@ -547,7 +547,8 @@ const WORK=[
   {id:'helpage',brand:'HelpAge International',title:'The Grief No One Sees',fmt:'Campaign film',kind:'',dur:'0:30',formats:'16:9',line:'Every morning brings another warning. They still get up, still make coffee, and carry a grief no one sees.',video:'films/helpage.mp4',poster:'films/helpage.jpg',x:450,y:-40,z:99},
   {id:'smadny-mnich',brand:'Smädný Mních',title:'Communion',fmt:'Commercial',kind:'',dur:'0:18',formats:'9:16',line:'A young priest, an old woman at the altar, and something moving in the light above them.',vv:'films/smadny-mnich-v.mp4',poster:'films/smadny-mnich-v.jpg',land:false,x:-430,y:-60,z:104},
   {id:'folklore',brand:'BRUXTOR',title:'Slovak Folklore',fmt:'Short music film',kind:'Concept',dur:'1:09',formats:'16:9',line:'Hundreds of dancers in folk costume, from the village square to a monument on the hill.',video:'films/folklore.mp4',poster:'films/folklore.jpg',x:440,y:50,z:109},
-  {id:'showreel',brand:'BRUXTOR',title:'Showreel',fmt:'Studio reel',kind:'Concept',dur:'1:28',formats:'16:9',line:'Faces and places that never existed, filmed as if they did.',video:'films/showreel.mp4',bg:'films/showreel-loop.mp4',poster:'films/showreel.jpg',x:-430,y:-20,z:104}];
+  {id:'showreel',brand:'BRUXTOR',title:'Showreel',fmt:'Studio reel',kind:'Concept',dur:'1:28',formats:'16:9',line:'Faces and places that never existed, filmed as if they did.',video:'films/showreel.mp4',bg:'films/showreel-loop.mp4',poster:'films/showreel.jpg',x:-430,y:-20,z:104},
+  {id:'paolo',brand:'BRUXTOR',title:'Paolo',fmt:'Studio reel',kind:'Concept',dur:'0:30',formats:'16:9 · 9:16',land:false,line:'Faces and places that never existed, filmed as if they did.',video:'films/paolo.mp4',vv:'films/paolo-v.mp4',vposter:'films/paolo-v.jpg',poster:'films/paolo.jpg',x:-410,y:10,z:114}];
 WORK.forEach(w=>{w.s='#000';});
 /* the opening shows only the wide, full-quality films */
 const LAND=WORK.filter(w=>w.land!==false);
@@ -577,7 +578,7 @@ $('wheel').addEventListener('click',e=>{const a=e.target.closest('.row');if(!a)r
   if(Math.abs(i-pos)>.5){tgt=i;lastIn=performance.now()}else openView('project',LAND[i])});
 
 /* ---------- the film world ---------- */
-$('works').outerHTML=WORK.filter(w=>w.video).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="560" data-mx="0" data-my="-130" data-mw=".8"><div class="frame r169">${vidHTML(w,'none',true)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
+$('works').outerHTML=WORK.filter(w=>w.id!=='paolo'&&w.video).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="560" data-mx="0" data-my="-130" data-mw=".8"><div class="frame r169">${vidHTML(w,'none',true)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
 const STOPS=[[18,'Showreel'],[32,'About'],[46,'Production'],[58,'How it’s made'],[70,'The numbers'],[84,'Work'],[114,'Calculator'],[126,'Contact'],[135,'BRUXTOR Production']];
 const MINC=18,MAXC=135;
 const GO={app:114,work:84,production:46,about:32,contact:126,numbers:70};
@@ -603,11 +604,10 @@ const layout=()=>{P=innerHeight/2*1.7320508;m=P/6;stage.style.perspective=P+'px'
 /* the numbers panel shrinks to fit short screens */
 {const n=document.querySelector('.nums');if(n){const z=document.createElement('div');z.className='nz';while(n.firstChild)z.appendChild(n.firstChild);n.appendChild(z);
   const fit=()=>{z.style.zoom=1;const h=z.scrollHeight||700;z.style.zoom=Math.min(1,(innerHeight-(innerWidth<820?235:175))/Math.max(h,innerWidth<820?0:700)).toFixed(3)};fit();addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);window.__fitNums=fit}}
-/* touch devices: every film gets its own stop, so a swipe walks through the stack one film at a time */
+/* every film gets its own stop, so a swipe walks through the stack one film at a time */
 const WSTOPS=[];
 const workStops=()=>{for(const w of WSTOPS){const i=STOPS.indexOf(w);if(i>-1)STOPS.splice(i,1)}WSTOPS.length=0;
-  if(!(mob||matchMedia('(pointer:coarse)').matches))return;
-  const zs=OBJ.filter(o=>o.el.classList.contains('work')).map(o=>o.z-5).sort((a,b)=>a-b);
+    const zs=OBJ.filter(o=>o.el.classList.contains('work')).map(o=>o.z-5).sort((a,b)=>a-b);
   for(const z of zs){if(STOPS.some(st=>Math.abs(st[0]-z)<3))continue;const e=[z,'Work'];WSTOPS.push(e);STOPS.push(e)}
   STOPS.sort((a,b)=>a[0]-b[0])};
 layout();workStops();addEventListener('resize',()=>{layout();workStops()});
@@ -631,12 +631,14 @@ const stepStop=dir=>{if(!inside)return;const n=stopIdx()+dir;if(n<0){leave();ret
 let dirLast=0;
 const nearStop=z=>STOPS.reduce((m,st)=>Math.min(m,Math.abs(st[0]-z)),1e9);
 const UPP=.07; /* camera units per finger pixel */
+let wheelT=0,wheelC0=0;
 const worldInput=dy=>{if(held){hold();return}
   if(dy<0&&ctgt<=MINC+.01){over-=dy;clearTimeout(overT);overT=setTimeout(resetOver,700);fill('Back to the films',over);if(over>320)leave();return}
   const mag=Math.abs(dy);if(mag<1)return;
   /* free scroll: faster flicks travel further, a soft detent slows you near each section */
   const accel=1+Math.min(1.6,mag/140),det=nearStop(ctgt)<2?.45:1;
-  ctgt=Math.max(MINC,Math.min(MAXC,ctgt+dy*.042*accel*det));dirLast=dy>0?1:-1;lastIn=performance.now();resetOver()};
+  const tn=performance.now();if(tn-wheelT>320)wheelC0=ctgt;wheelT=tn;
+  ctgt=capDrag(wheelC0,Math.max(MINC,Math.min(MAXC,ctgt+dy*.042*accel*det)));dirLast=dy>0?1:-1;lastIn=performance.now();resetOver()};
 /* where to settle when the gesture ends: lean in the direction of travel, so a short push commits */
 const settleTarget=()=>{const z=STOPS.map(s=>s[0]);if(ctgt<=z[0])return z[0];let i=0;while(i<z.length-1&&z[i+1]<=ctgt)i++;if(i>=z.length-1)return z[z.length-1];
   const f=(ctgt-z[i])/(z[i+1]-z[i]);if(dirLast===0)return f>.5?z[i+1]:z[i];return dirLast>0?(f>.3?z[i+1]:z[i]):(f<.7?z[i]:z[i+1])};
@@ -689,7 +691,7 @@ function closeDrawer(){document.body.classList.remove('dopen');drawerOpen=false;
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openView(o.dataset.open);
   const p=e.target.closest('[data-p]');if(p){e.preventDefault();openView('project',WORK.find(w=>w.id===p.dataset.p),p.dataset.src)}});
 $('close').addEventListener('click',closeDrawer);
-$('play').addEventListener('click',()=>openView('project',WORK.find(w=>w.id==='showreel')));
+$('play').addEventListener('click',()=>openView('project',WORK.find(w=>w.id==='paolo')));
 $('form').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(!f.name.value.trim()||!/^\S+@\S+\.\S+$/.test(f.email.value)){$('ok').textContent=tr('Add your name and a valid e-mail.');return}
   const body=['Name: '+f.name.value.trim(),'E-mail: '+f.email.value.trim(),'Need: '+f.type.value,'Budget: '+f.budget.value,'','Brief:',f.msg.value.trim()].join('\n');
