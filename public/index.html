@@ -339,7 +339,7 @@ body.portopen .top{background:linear-gradient(#000 68%,rgba(0,0,0,0))}
 
 <div id="stage">
   <div class="o3" data-z="24" data-w="900">
-    <div class="frame r169" id="reelf"><video muted loop playsinline preload="none" poster="films/paolo.jpg" src="films/paolo.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><button class="play" id="play" aria-label="Play showreel with sound"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><span class="tag" id="reelt">BRUXTOR · Paolo · 0:30</span></div>
+    <div class="frame r169" id="reelf"><video muted loop playsinline preload="none" poster="films/showreel.jpg" src="films/showreel-loop.mp4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><button class="play" id="play" aria-label="Play showreel with sound"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><span class="tag" id="reelt">BRUXTOR · Showreel · 1:28</span></div>
     <div class="cap">Thirty seconds. No cameras.</div>
     <p class="small">Written, cast, lit and edited by people. Then generated.</p>
   </div>
@@ -547,14 +547,14 @@ const WORK=[
   {id:'helpage',brand:'HelpAge International',title:'The Grief No One Sees',fmt:'Campaign film',kind:'',dur:'0:30',formats:'16:9',line:'Every morning brings another warning. They still get up, still make coffee, and carry a grief no one sees.',video:'films/helpage.mp4',poster:'films/helpage.jpg',x:450,y:-40,z:99},
   {id:'smadny-mnich',brand:'Smädný Mních',title:'Communion',fmt:'Commercial',kind:'',dur:'0:18',formats:'9:16',line:'A young priest, an old woman at the altar, and something moving in the light above them.',vv:'films/smadny-mnich-v.mp4',poster:'films/smadny-mnich-v.jpg',land:false,x:-430,y:-60,z:104},
   {id:'folklore',brand:'BRUXTOR',title:'Slovak Folklore',fmt:'Short music film',kind:'Concept',dur:'1:09',formats:'16:9',line:'Hundreds of dancers in folk costume, from the village square to a monument on the hill.',video:'films/folklore.mp4',poster:'films/folklore.jpg',x:440,y:50,z:109},
-  {id:'paolo',brand:'BRUXTOR',title:'Paolo',fmt:'Studio reel',kind:'Concept',dur:'0:30',formats:'16:9 · 9:16',line:'Faces and places that never existed, filmed as if they did.',video:'films/paolo.mp4',vv:'films/paolo-v.mp4',vposter:'films/paolo-v.jpg',poster:'films/paolo.jpg',x:-410,y:10,z:114}];
+  {id:'showreel',brand:'BRUXTOR',title:'Showreel',fmt:'Studio reel',kind:'Concept',dur:'1:28',formats:'16:9',line:'Faces and places that never existed, filmed as if they did.',video:'films/showreel.mp4',bg:'films/showreel-loop.mp4',poster:'films/showreel.jpg',x:-430,y:-20,z:104}];
 WORK.forEach(w=>{w.s='#000';});
 /* the opening shows only the wide, full-quality films */
 const LAND=WORK.filter(w=>w.land!==false);
 const N=LAND.length;
 const tall=innerWidth<innerHeight;
 const srcOf=w=>w.video||w.vv;
-const vidHTML=(w,pre,wide)=>`<video muted loop playsinline preload="${pre||'none'}" poster="${esc(w.poster)}" src="${esc(wide?(w.video||w.vv):srcOf(w))}"></video>`;
+const vidHTML=(w,pre,wide)=>`<video muted loop playsinline preload="${pre||'none'}" poster="${esc(w.poster)}" src="${esc(w.bg||(wide?(w.video||w.vv):srcOf(w)))}"></video>`;
 const filmHTML=w=>`<div class="film" style="--bgp:url('${esc(w.poster)}')">${vidHTML(w,'auto')}</div>`;
 const meta=w=>[w.fmt,w.kind,w.dur].filter(Boolean).join(' · ');
 
@@ -577,7 +577,7 @@ $('wheel').addEventListener('click',e=>{const a=e.target.closest('.row');if(!a)r
   if(Math.abs(i-pos)>.5){tgt=i;lastIn=performance.now()}else openView('project',LAND[i])});
 
 /* ---------- the film world ---------- */
-$('works').outerHTML=WORK.filter(w=>w.id!=='paolo'&&w.video).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="560" data-mx="0" data-my="-130" data-mw=".8"><div class="frame r169">${vidHTML(w,'none',true)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
+$('works').outerHTML=WORK.filter(w=>w.video).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="560" data-mx="0" data-my="-130" data-mw=".8"><div class="frame r169">${vidHTML(w,'none',true)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
 const STOPS=[[18,'Showreel'],[32,'About'],[46,'Production'],[58,'How it’s made'],[70,'The numbers'],[84,'Work'],[114,'Calculator'],[126,'Contact'],[135,'BRUXTOR Production']];
 const MINC=18,MAXC=135;
 const GO={app:114,work:84,production:46,about:32,contact:126,numbers:70};
@@ -689,7 +689,7 @@ function closeDrawer(){document.body.classList.remove('dopen');drawerOpen=false;
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openView(o.dataset.open);
   const p=e.target.closest('[data-p]');if(p){e.preventDefault();openView('project',WORK.find(w=>w.id===p.dataset.p),p.dataset.src)}});
 $('close').addEventListener('click',closeDrawer);
-$('play').addEventListener('click',()=>openView('project',WORK.find(w=>w.id==='paolo')));
+$('play').addEventListener('click',()=>openView('project',WORK.find(w=>w.id==='showreel')));
 $('form').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(!f.name.value.trim()||!/^\S+@\S+\.\S+$/.test(f.email.value)){$('ok').textContent=tr('Add your name and a valid e-mail.');return}
   const body=['Name: '+f.name.value.trim(),'E-mail: '+f.email.value.trim(),'Need: '+f.type.value,'Budget: '+f.budget.value,'','Brief:',f.msg.value.trim()].join('\n');
