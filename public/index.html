@@ -73,6 +73,8 @@ body.in .land{transform:scale(2.4);opacity:0;filter:blur(14px);pointer-events:no
 body.in .land .row{pointer-events:none}
 .bg{position:absolute;inset:0;opacity:0}
 .film{position:absolute;inset:0;background:var(--scene);overflow:hidden}
+.film::before{content:"";position:absolute;inset:-8%;background:var(--bgp) center/cover no-repeat;filter:blur(26px) brightness(.5) saturate(1.2);display:none}
+@media (max-aspect-ratio:1/1){.film::before{display:block}.film video{background:transparent!important}}
 .film::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12)}
 .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .frame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -237,6 +239,9 @@ textarea{min-height:130px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#fff}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 #ok{color:var(--dim);font-size:14px}
+.xf{position:fixed;inset:0;z-index:19;background:#000;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.xf.on{opacity:1}
+body.calm .grain{animation:none}
 .grain{position:fixed;inset:-50%;z-index:30;pointer-events:none;opacity:.08;mix-blend-mode:overlay;animation:gr .5s steps(1) infinite}
 @keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,6%)}}
 a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
@@ -512,6 +517,7 @@ body.portopen .top{background:linear-gradient(#000 68%,rgba(0,0,0,0))}
   </section>
 </aside>
 <div class="fs" id="fs" role="dialog" aria-label="Film player"><video id="fsv" controls playsinline></video><button class="fsx" id="fsx" aria-label="Close player">×</button></div>
+<div class="xf" id="xf" aria-hidden="true"></div>
 <div class="grain" id="grain" aria-hidden="true"></div>
 
 <script>
@@ -549,7 +555,7 @@ const N=LAND.length;
 const tall=innerWidth<innerHeight;
 const srcOf=w=>w.video||w.vv;
 const vidHTML=(w,pre,wide)=>`<video muted loop playsinline preload="${pre||'none'}" poster="${esc(w.poster)}" src="${esc(wide?(w.video||w.vv):srcOf(w))}"></video>`;
-const filmHTML=w=>`<div class="film">${vidHTML(w,'auto')}</div>`;
+const filmHTML=w=>`<div class="film" style="--bgp:url('${esc(w.poster)}')">${vidHTML(w,'auto')}</div>`;
 const meta=w=>[w.fmt,w.kind,w.dur].filter(Boolean).join(' · ');
 
 /* ---------- opening: the credit drum ---------- */
@@ -612,7 +618,10 @@ const ind=$('ind'),indt=$('indt');
 const hold=()=>{held=true;clearTimeout(heldT);heldT=setTimeout(()=>{held=false},380)};
 const resetOver=()=>{over=0;ind.classList.remove('show')};
 const fill=(label,n)=>{indt.textContent=tr(label);ind.classList.add('show');ind.querySelector('i').style.setProperty('--p',Math.min(1,n/320))};
-const enter=to=>{if(inside){ctgt=to;return}inside=true;cam=-6;ctgt=to;document.body.classList.add('in');busy=performance.now()+1200;resetOver();hold();markNav()};
+let xfT=0;
+const go=to=>{if(RM||Math.abs(to-cam)<=14||Math.abs(to-ctgt)<=14&&Math.abs(ctgt-cam)>14){ctgt=to;return}
+  const x=$('xf');clearTimeout(xfT);x.classList.add('on');xfT=setTimeout(()=>{cam=ctgt=to;lastIn=performance.now()+99999;setTimeout(()=>{lastIn=performance.now()},60);x.classList.remove('on')},210)};
+const enter=to=>{if(inside){go(to);return}inside=true;cam=-6;ctgt=to;document.body.classList.add('in');busy=performance.now()+1200;resetOver();hold();markNav()};
 const leave=()=>{if(!inside)return;inside=false;document.body.classList.remove('end');closeDrawer();document.body.classList.remove('in');busy=performance.now()+1300;resetOver();hold();tgt=pos=MAXP;markNav()};
 const landInput=dy=>{lastIn=performance.now();
   if(dy>0&&tgt>=MAXP-.001&&pos>MAXP-.05){if(held){hold();return}over+=Math.min(dy,120);clearTimeout(overT);overT=setTimeout(resetOver,700);fill('Enter',over);if(over>320)enter(MINC);return}
@@ -670,7 +679,7 @@ $('strip').addEventListener('click',e=>{const r=$('strip').getBoundingClientRect
 const markNav=()=>{let cur=null;if(inside){for(const [k,z] of Object.entries(GO))if(Math.abs(cam-z)<10)cur=k}
   document.querySelectorAll('.top [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===cur))};
 
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go2]');if(g){ctgt=GO[g.dataset.go2];lastIn=performance.now()+99999}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go2]');if(g){go(GO[g.dataset.go2]);lastIn=performance.now()+99999}});
 /* drawer */
 function openView(v,w,src){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
   if(w){$('pname').textContent=w.brand+' - '+w.title;$('ptype').innerHTML=metaH([w.fmt,w.kind,w.dur]);$('pclient').textContent=w.brand;$('pkind').innerHTML=metaH([w.fmt,w.kind]);$('pdur').textContent=w.dur;$('pfmts').textContent=w.formats;$('pline').textContent=w.line;
@@ -815,13 +824,13 @@ if(gl){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
   const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p};
   const Pr=prog(VS,FS),B=prog(BVS,BFS),U=(p,n)=>gl.getUniformLocation(p,n);
-  const NP=innerWidth<820?26000:60000,seeds=new Float32Array(NP*4);
+  const NP=innerWidth<820?16000:60000,seeds=new Float32Array(NP*4);
   for(let i=0;i<NP*4;i+=4){seeds[i]=Math.random()*2-1;seeds[i+1]=Math.random()*2-1;seeds[i+2]=Math.random();seeds[i+3]=Math.random()}
   const sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,seeds,gl.STATIC_DRAW);
   const tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const aS=gl.getAttribLocation(Pr,'aS'),aP=gl.getAttribLocation(B,'aP');
   let W=0,H=0,asp=1;
-  const resize=()=>{const r=Math.min(devicePixelRatio||1,1.75);W=cv.width=Math.round(innerWidth*r);H=cv.height=Math.round(innerHeight*r);asp=W/H;gl.viewport(0,0,W,H)};
+  const resize=()=>{const r=Math.min(devicePixelRatio||1,innerWidth<820?1.25:1.75);W=cv.width=Math.round(innerWidth*r);H=cv.height=Math.round(innerHeight*r);asp=W/H;gl.viewport(0,0,W,H)};
   const ro=new ResizeObserver(resize);ro.observe(document.documentElement);resize();
   draw=(travel,sim,flick,ms,tilt,w)=>{
     gl.disable(gl.BLEND);gl.useProgram(B);gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);
@@ -839,7 +848,7 @@ if(gl){
 const mouse={x:0,y:-3},ms={x:0,y:-3},tilt={x:0,y:0};
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mouse.x=e.clientX/innerWidth*2-1;mouse.y=1-e.clientY/innerHeight*2});
 document.addEventListener('pointerleave',()=>{mouse.y=-3});
-let drift=0,sim=0,last=performance.now(),shown=-1,outT=0;
+let drift=0,sim=0,still=0,last=performance.now(),shown=-1,outT=0;
 const chEl=$('chap');
 const frame=now=>{const dt=Math.min((now-last)/1000,.05);last=now;
   /* drum */
@@ -849,10 +858,11 @@ const frame=now=>{const dt=Math.min((now-last)/1000,.05);last=now;
   if(inside||now<outT){
     if(inside&&!dragging&&now-lastIn>240&&now-lastIn<99000){const t=settleTarget();ctgt+=(t-ctgt)*(1-Math.exp(-dt*3.5));if(Math.abs(t-ctgt)<.02)ctgt=t}
     {const dl=((inside?ctgt:-6)-cam)*(1-Math.exp(-dt*(RM?8:(dragging?10:(cam<MINC-2?1.8:3.2)))));const mv=(RM||dragging)?1e9:42*dt;cam+=Math.max(-mv,Math.min(mv,dl))}
-    drift+=dt*(RM?0:.35);sim+=dt;
+    {const calm=inside&&!dragging&&Math.abs(ctgt-cam)<.4&&[GO.numbers,GO.calc||114,GO.contact].some(z=>Math.abs(cam-z)<1.6);still+=((calm?1:0)-still)*(1-Math.exp(-dt*(calm?2.2:6)));document.body.classList.toggle('calm',still>.98)}
+    drift+=dt*(RM?0:.35)*(1-still);sim+=dt*(1-still*.92);
     const k8=1-Math.exp(-dt*8);ms.x+=(mouse.x-ms.x)*k8;ms.y+=(mouse.y-ms.y)*k8;
-    const mx=(mouse.y<-2||mob)?0:mouse.x,my=(mouse.y<-2||mob)?0:mouse.y,k2=1-Math.exp(-dt*2);tilt.x+=(mx-tilt.x)*k2;tilt.y+=(my-tilt.y)*k2;
-    const flick=RM?1:.95-.04*Math.sin(now*.037)*Math.sin(now*.0113)-.025*Math.random();
+    const mx=(mouse.y<-2||mob||still>.5)?0:mouse.x,my=(mouse.y<-2||mob||still>.5)?0:mouse.y,k2=1-Math.exp(-dt*2);tilt.x+=(mx-tilt.x)*k2;tilt.y+=(my-tilt.y)*k2;
+    const flick=RM?1:1-(1-(.95-.04*Math.sin(now*.037)*Math.sin(now*.0113)-.025*Math.random()))*(1-still);
     draw(cam*1.4+drift,sim,flick,ms,tilt,worlds(cam));
     for(const o of OBJ){const d=o.z-cam;
       if(d<1.5||d>(o.el.classList.contains('work')?27:16)||(mob&&o.el.classList.contains('mh'))){if(o.v!==0){o.el.style.visibility='hidden';o.el.classList.remove('live');o.v=0;const vd=o.el.querySelector('video');if(vd&&o.pl){vd.pause();o.pl=false}}continue}
