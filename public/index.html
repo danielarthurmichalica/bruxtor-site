@@ -543,11 +543,11 @@ const metaH=a=>a.filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' · ');
 /* Projects, in the order they appear. kind: set to 'Client' or 'Concept' once confirmed. */
 const MAIL='hello@bruxtor.cz';
 const WORK=[
-  {id:'mercedes',brand:'Mercedes-Benz',title:'First Date',fmt:'Commercial',kind:'',dur:'0:19',formats:'16:9 · 9:16',line:'A boy in his first suit waits at a night bus stop, flowers in hand. Then the car pulls up.',video:'films/mercedes.mp4',vv:'films/mercedes-v.mp4',vposter:'films/mercedes-v.jpg',poster:'films/mercedes.jpg',x:-440,y:40,z:94},
-  {id:'helpage',brand:'HelpAge International',title:'The Grief No One Sees',fmt:'Campaign film',kind:'',dur:'0:30',formats:'16:9',line:'Every morning brings another warning. They still get up, still make coffee, and carry a grief no one sees.',video:'films/helpage.mp4',poster:'films/helpage.jpg',x:450,y:-40,z:99},
-  {id:'smadny-mnich',brand:'Smädný Mních',title:'Communion',fmt:'Commercial',kind:'',dur:'0:18',formats:'9:16',line:'A young priest, an old woman at the altar, and something moving in the light above them.',vv:'films/smadny-mnich-v.mp4',poster:'films/smadny-mnich-v.jpg',land:false,x:-430,y:-60,z:104},
-  {id:'folklore',brand:'BRUXTOR',title:'Slovak Folklore',fmt:'Short music film',kind:'Concept',dur:'1:09',formats:'16:9',line:'Hundreds of dancers in folk costume, from the village square to a monument on the hill.',video:'films/folklore.mp4',poster:'films/folklore.jpg',x:440,y:50,z:109},
-  {id:'showreel',brand:'BRUXTOR',title:'Showreel',fmt:'Studio reel',kind:'Concept',dur:'1:28',formats:'16:9',line:'Faces and places that never existed, filmed as if they did.',video:'films/showreel.mp4',bg:'films/showreel-loop.mp4',poster:'films/showreel.jpg',x:-430,y:-20,z:104},
+  {id:'mercedes',brand:'Mercedes-Benz',title:'First Date',fmt:'Commercial',kind:'',dur:'0:19',formats:'16:9 · 9:16',line:'A boy in his first suit waits at a night bus stop, flowers in hand. Then the car pulls up.',video:'films/mercedes.mp4',vv:'films/mercedes-v.mp4',vposter:'films/mercedes-v.jpg',poster:'films/mercedes.jpg',x:-440,y:40,z:93},
+  {id:'helpage',brand:'HelpAge International',title:'The Grief No One Sees',fmt:'Campaign film',kind:'',dur:'0:30',formats:'16:9',line:'Every morning brings another warning. They still get up, still make coffee, and carry a grief no one sees.',video:'films/helpage.mp4',poster:'films/helpage.jpg',x:450,y:-40,z:97},
+  {id:'smadny-mnich',brand:'Smädný Mních',title:'Communion',fmt:'Commercial',kind:'',dur:'0:18',formats:'9:16',line:'A young priest, an old woman at the altar, and something moving in the light above them.',vv:'films/smadny-mnich-v.mp4',poster:'films/smadny-mnich-v.jpg',land:false,x:440,y:10,z:105},
+  {id:'folklore',brand:'BRUXTOR',title:'Slovak Folklore',fmt:'Short music film',kind:'Concept',dur:'1:09',formats:'16:9',line:'Hundreds of dancers in folk costume, from the village square to a monument on the hill.',video:'films/folklore.mp4',poster:'films/folklore.jpg',x:-440,y:50,z:109},
+  {id:'showreel',brand:'BRUXTOR',title:'Showreel',fmt:'Studio reel',kind:'Concept',dur:'1:28',formats:'16:9',line:'Faces and places that never existed, filmed as if they did.',video:'films/showreel.mp4',bg:'films/showreel-loop.mp4',poster:'films/showreel.jpg',x:-430,y:-20,z:101},
   {id:'paolo',brand:'BRUXTOR',title:'Paolo',fmt:'Studio reel',kind:'Concept',dur:'0:30',formats:'16:9 · 9:16',land:false,line:'Faces and places that never existed, filmed as if they did.',video:'films/paolo.mp4',vv:'films/paolo-v.mp4',vposter:'films/paolo-v.jpg',poster:'films/paolo.jpg',x:-410,y:10,z:114}];
 WORK.forEach(w=>{w.s='#000';});
 /* the opening shows only the wide, full-quality films */
@@ -578,7 +578,7 @@ $('wheel').addEventListener('click',e=>{const a=e.target.closest('.row');if(!a)r
   if(Math.abs(i-pos)>.5){tgt=i;lastIn=performance.now()}else openView('project',LAND[i])});
 
 /* ---------- the film world ---------- */
-$('works').outerHTML=WORK.filter(w=>w.id!=='paolo'&&w.video).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="560" data-mx="0" data-my="-130" data-mw=".8"><div class="frame r169">${vidHTML(w,'none',true)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
+$('works').outerHTML=WORK.filter(w=>w.id!=='paolo'&&(w.video||w.vv)).map(w=>`<a class="o3 work" href="#" data-p="${w.id}" data-z="${w.z}" data-x="${w.x}" data-y="${w.y}" data-w="${w.video?560:270}" data-mx="0" data-my="-130" data-mw=".8"><div class="frame ${w.video?'r169':'r916'}">${vidHTML(w,'none',!!w.video)}<span class="wl">${esc(w.brand)} - ${esc(w.title)}<small>${metaH([w.fmt,w.kind,w.dur])}</small></span></div></a>`).join('');
 const STOPS=[[18,'Showreel'],[32,'About'],[46,'Production'],[58,'How it’s made'],[70,'The numbers'],[84,'Work'],[114,'Calculator'],[126,'Contact'],[135,'BRUXTOR Production']];
 const MINC=18,MAXC=135;
 const GO={app:114,work:84,production:46,about:32,contact:126,numbers:70};
