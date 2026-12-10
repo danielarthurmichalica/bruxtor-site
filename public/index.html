@@ -557,11 +557,11 @@ const N=LAND.length;
 const tall=innerWidth<innerHeight;
 const srcOf=w=>w.video||w.vv;
 const vidHTML=(w,pre,wide)=>`<video muted loop playsinline preload="${pre||'none'}" poster="${esc(w.poster)}" src="${esc(w.bg||(wide?(w.video||w.vv):srcOf(w)))}"></video>`;
-const filmHTML=w=>`<div class="film" style="--bgp:url('${esc(w.poster)}')">${vidHTML(w,'auto')}</div>`;
+const filmHTML=(w,i)=>`<div class="film" style="--bgp:url('${esc(w.poster)}')"><video muted loop playsinline preload="${i<2?'auto':'metadata'}" poster="${esc(w.poster)}" src="${esc(srcOf(w))}"></video></div>`;
 const meta=w=>[w.fmt,w.kind,w.dur].filter(Boolean).join(' · ');
 
 /* ---------- opening: the credit drum ---------- */
-$('bgs').innerHTML=LAND.map(w=>`<div class="bg">${filmHTML(w)}</div>`).join('');
+$('bgs').innerHTML=LAND.map((w,i)=>`<div class="bg">${filmHTML(w,i)}</div>`).join('');
 $('wheel').innerHTML=[-1,0,1].map(c=>LAND.map((w,i)=>`<a class="row" href="#" data-g="${c*N+i}" data-i="${i}"><span class="a">${esc(w.brand)}</span><span class="b">${esc(w.title)}</span></a>`).join('')).join('');
 const rows=[...document.querySelectorAll('.row')].map(el=>({el,g:+el.dataset.g}));
 const bgs=[...document.querySelectorAll('.bg')].map(el=>({el,v:el.querySelector('video'),playing:false}));
